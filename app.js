@@ -482,7 +482,7 @@ let currentFilter="all";
 function render(){
   const s=calcStats();
   _lsInitialized=false;
-  travel.home(s); renderWelcomeBar(s); renderDashSummary(s); renderNextQuest(s); renderPremiumNudge(s); renderHomeRecent(s); renderAchievedTitles(s); renderDogFriendlySection(s); renderVanlifeSection(s); renderRVParkSection(); renderVetSection(); renderLifestyleSearch(); renderAlmostComplete(s);
+  travel.home(s); window.dispatchEvent(new Event("journey-update")); renderWelcomeBar(s); renderDashSummary(s); renderNextQuest(s); renderPremiumNudge(s); renderHomeRecent(s); renderAchievedTitles(s); renderDogFriendlySection(s); renderVanlifeSection(s); renderRVParkSection(); renderVetSection(); renderLifestyleSearch(); renderAlmostComplete(s);
   renderList(s); renderStampbook(s); renderMap(s); renderStats(s); renderStatsMapTeaser(s); renderBadges(s);
   renderAlmostMapHint();
   if(typeof updatePCSidebar==="function") updatePCSidebar();
@@ -894,7 +894,7 @@ function renderLifestyleSearch(){
         `</div>`+
         `<div class="ls-filter-row">`+
           `<label class="ls-filter-label">証明書不要</label>`+
-          `<select id="ls-nocert" class="ls-select"><option value="">指定なし</option><option value="yes">不要のみ</option></select>`+
+          `<select id="ls-nocert" class="ls-select"><option value="">指定なし</option><option value="yes">不要のみ（現在確認済み0件）</option></select>`+
         `</div>`+
         `<div class="ls-filter-row">`+
           `<label class="ls-filter-label">無料</label>`+
@@ -1690,6 +1690,10 @@ function openStationDetail(stationId){
   }
 
   detailBody.innerHTML=html;
+  const source=document.createElement("small");
+  source.id="n-source";
+  detailBody.querySelector(".j-actions")?.after(source);
+  window.dispatchEvent(new Event("station-open"));
   travel.bind(st.id);
 
   document.querySelectorAll(".sd-photo-thumb").forEach(img=>{
@@ -2178,6 +2182,8 @@ tripStart.querySelector("h1").textContent="次はどこに行こう？";
 tripStart.querySelector("p").textContent="駅名をタップすると、お気に入りに保存できます。";
 document.querySelector("#legal-privacy h3")?.insertAdjacentHTML("afterend",`<p>愛犬のプロフィール・写真・お気に入りは端末に保存され、バックアップにも含まれます。共有カードにはプレビューの内容が入ります。Google マップを開くと駅名と所在地がGoogleに送られます。</p>`);
 
+const locationLabel=document.querySelector("#legal-privacy h3:nth-of-type(2)");
+if(locationLabel?.textContent.includes("位置情報"))locationLabel.nextElementSibling.textContent="周辺検索で「現在地から探す」を押し、許可したときだけ現在地を取得します。取得した座標は端末内で直線距離の計算と地図表示に使い、アプリは保存・外部送信しません。「位置を消去」で解除できます。訪問記録は手動です。";
 const tripScript=document.createElement("script");
 tripScript.src="travel.js?v=1";
 tripScript.onload=initializeJourney;
@@ -2194,6 +2200,12 @@ updatePremiumUI();
 applyStoredLicense();
 render();
 
+tripStart.querySelector("h1").insertAdjacentHTML("afterend",
+  '<div class="trip-links" style="margin-top:10px;grid-template-columns:1fr"><button id="n-open" disabled>現在地・地域から探す　無料マップ →</button></div>');
+const nearbyScript=document.createElement("script");
+nearbyScript.src="nearby.js?v=1";
+nearbyScript.onerror=()=>{document.getElementById("n-open").textContent="地図を読み込めません。再読み込みしてください";};
+document.head.appendChild(nearbyScript);
 const linkedStation=new URLSearchParams(location.search).get("station");
 if(linkedStation && /^\d+$/.test(linkedStation)) openStationDetail(Number(linkedStation));
 
