@@ -1,4 +1,4 @@
-const CACHE_NAME = 'michinowan-v22';
+const CACHE_NAME = 'michinowan-v23';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './tochigi.html',
   './ibaraki.html',
   './style.css?v=33',
+  './travel.js?v=1',
   './app.js?v=42',
   './data.js',
   './progress.js',
