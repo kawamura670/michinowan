@@ -353,7 +353,7 @@ if('serviceWorker' in navigator){
 <!-- ===== 施設情報投稿モーダル ===== -->
 <div id="contrib-modal" class="modal-overlay" hidden>
   <div class="modal contrib-modal">
-    <h2>📝 施設情報を投稿</h2>
+    <h2>📝 施設メモ（この端末のみ）</h2>
     <div id="contrib-station-name" class="contrib-station-name"></div>
     <div class="contrib-form">
       <div class="contrib-row">
@@ -399,7 +399,7 @@ if('serviceWorker' in navigator){
     </div>
     <div class="modal-actions">
       <button id="contrib-cancel" class="modal-cancel">キャンセル</button>
-      <button id="contrib-submit" class="modal-confirm">投稿する</button>
+      <button id="contrib-submit" class="modal-confirm">保存する</button>
     </div>
   </div>
 </div>
@@ -629,9 +629,9 @@ if('serviceWorker' in navigator){
 <script src="progress.js"></script>
 <script src="stamp_engine.js"></script>
 <script src="map.js"></script>
-<script src="dogrun_stations.js"></script>
+<script src="dogrun_stations.js?v=2"></script>
 <script src="emergency_vets.js"></script>
 <script src="license_hashes.js?v=1"></script>
-<script src="app.js?v=40"></script>
+<script src="app.js?v=41"></script>
 </body>
 </html>
