@@ -2139,7 +2139,53 @@ function checkCertificateTriggers() {
   }
 }
 
-// ===== 初期化 =====
+// Keep the static page unchanged. Mount travel controls before the first render.
+const tripStyle=document.createElement("style");
+tripStyle.textContent=`#journey,#trip-dialog{color:#163f32;line-height:1.55}
+#journey{margin:0 0 16px;background:white;border-radius:22px;overflow:hidden;box-shadow:0 6px 22px #183e3012}
+.j-pass{padding:20px;color:#fff;background:radial-gradient(circle at 105% 130%,#427e63 0 31%,transparent 31.3%),linear-gradient(120deg,#103e31,#21654d)}
+.j-top,#trip-dialog header,.j-pet,.j-counts{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.j-top{font:600 11px system-ui;letter-spacing:2px;color:#ffe1a2}
+.j-pet{justify-content:flex-start;margin:12px 0 18px;overflow-wrap:anywhere}
+.j-face{width:74px;height:74px;flex:none;border:3px solid #ffe1a2;object-fit:cover;border-radius:50%;background:#fff6dd;display:grid;place-items:center;font-size:36px}
+.j-pet h2{font-size:21px;color:white;margin:0}
+.j-counts{padding-top:12px;border-top:1px dashed #ffffff70;font-size:12px}
+.j-counts strong{display:block;color:#ffe1a2;font-size:22px}
+#journey .trip-links{padding:12px}
+#journey .trip-links>*:last-child{grid-column:1/-1}
+.j-top button,#trip-dialog header button{border:1px solid currentColor;border-radius:20px;padding:8px 12px;background:transparent;color:inherit;cursor:pointer;font-weight:bold}
+#trip-dialog{margin:auto;width:min(94vw,440px);max-height:90dvh;padding:18px;border:none;border-radius:22px;overflow:auto}
+#trip-dialog::backdrop{background:#09281ec2}
+#trip-dialog header{margin-bottom:14px}
+#trip-dialog h2{font-size:19px}
+#trip-dialog label,#trip-dialog p{display:block;font-size:14px;margin:10px 0}
+#trip-dialog input,#trip-dialog select,.j-item{display:block;background:#f2f6f1;color:#103e31;padding:12px;border-radius:12px;border:1px solid #ceded6;font-size:16px;margin:5px 0;width:100%;text-align:left}
+.j-item{cursor:pointer}
+#trip-dialog canvas{display:block;margin:auto;max-width:100%;height:auto;width:min(100%,32vh);border-radius:14px}
+#trip-dialog .trip-links{margin-top:12px}
+.j-actions{margin-bottom:14px}
+.j-actions button[aria-pressed=true]{background:#fbe8d2;color:#834316}
+`;
+document.head.appendChild(tripStyle);
+const tripStart=document.querySelector(".trip-start");
+tripStart.insertAdjacentHTML("beforebegin",`<section id="journey" aria-label="愛犬の旅日誌"></section>
+    <dialog id="trip-dialog" aria-labelledby="trip-title">
+      <header><h2 id="trip-title"></h2><button onclick="this.closest('dialog').close()">閉じる</button></header>
+      <div id="trip-content"></div>
+    </dialog>
+    `);
+tripStart.querySelector("h1").textContent="次はどこに行こう？";
+tripStart.querySelector("p").textContent="駅名をタップすると、お気に入りに保存できます。";
+document.querySelector("#legal-privacy h3")?.insertAdjacentHTML("afterend",`<p>愛犬のプロフィール・写真・お気に入りは端末に保存され、バックアップにも含まれます。共有カードにはプレビューの内容が入ります。Google マップを開くと駅名と所在地がGoogleに送られます。</p>`);
+
+const tripScript=document.createElement("script");
+tripScript.src="travel.js?v=1";
+tripScript.onload=initializeJourney;
+tripScript.onerror=()=>alert("旅日誌の読み込みに失敗しました。通信環境を確認して再読み込みしてください。");
+document.head.appendChild(tripScript);
+
+function initializeJourney(){
+
 _prevCount=calcStats().visited;
 _prevLevelIdx=LEVELS.indexOf(getLevel(_prevCount));
 initBadges();
@@ -2150,3 +2196,5 @@ render();
 
 const linkedStation=new URLSearchParams(location.search).get("station");
 if(linkedStation && /^\d+$/.test(linkedStation)) openStationDetail(Number(linkedStation));
+
+}
