@@ -1559,6 +1559,25 @@ function renderStars(n,max){
   return h;
 }
 
+function reviewLinks(st){
+  const issues="https://github.com/kawamura670/michinowan/issues";
+  const key="michinowan"+st.id+"review";
+  const query=new URLSearchParams({q:'is:issue in:title "'+key+'" sort:created-desc'});
+  const draft=new URLSearchParams({
+    title:"["+key+"] "+st.pref+" "+st.name+" の口コミ",
+    body:"訪問年月：\n犬連れで利用した場所：\n気づいた点・注意点：\n\n※タイトルの識別子は残してください。個人情報や現在地は記載しないでください。"
+  });
+  return `<section class="sd-section trip-reviews">
+    <h3 class="sd-section-title">この駅の口コミ</h3>
+    <p>利用者の体験談です。最新の利用条件は施設にご確認ください。</p>
+    <div class="trip-links">
+      <a href="${issues}?${escapeHtml(query.toString())}" target="_blank" rel="noopener noreferrer">口コミを読む ↗</a>
+      <a href="${issues}/new?${escapeHtml(draft.toString())}" target="_blank" rel="noopener noreferrer">投稿画面へ ↗</a>
+    </div>
+    <p>GitHubで開きます。投稿にはログインが必要で、アカウント名と内容が全体に公開されます。個人情報は書かないでください。自分のメモは送信されません。</p>
+  </section>`;
+}
+
 function openStationDetail(stationId){
   const st=MICHINOEKI_DATA.find(s=>s.id===stationId);
   if(!st) return;
@@ -1598,6 +1617,7 @@ function openStationDetail(stationId){
     }
   }
   html+='<button class="sd-contribute-btn" id="sd-contribute-btn">📝 自分のメモを編集</button></div>';
+  html+=reviewLinks(st);
 
   if(typeof EMERGENCY_VETS!=="undefined"&&EMERGENCY_VETS.length>0){
     const nearVets=EMERGENCY_VETS.filter(v=>v.pref===st.pref);
@@ -1722,6 +1742,7 @@ function openStationDetail(stationId){
   }
 
   detailModal.hidden=false;
+  detailBody.scrollTop=0;
 }
 
 function openContribModal(stationId){
@@ -2122,3 +2143,6 @@ initCompletedPrefs();
 updatePremiumUI();
 applyStoredLicense();
 render();
+
+const linkedStation=new URLSearchParams(location.search).get("station");
+if(linkedStation && /^\d+$/.test(linkedStation)) openStationDetail(Number(linkedStation));
