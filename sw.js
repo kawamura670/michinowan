@@ -1,14 +1,14 @@
-const CACHE_NAME = 'michinowan-v20';
+const CACHE_NAME = 'michinowan-v21';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
-  './app.js',
+  './app.js?v=41',
   './data.js',
   './progress.js',
   './stamp_engine.js',
   './map.js',
-  './dogrun_stations.js',
+  './dogrun_stations.js?v=2',
   './emergency_vets.js',
   './license_hashes.js',
   './privacy.html',
