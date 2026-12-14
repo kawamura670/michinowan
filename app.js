@@ -687,7 +687,7 @@ function renderDogFriendlySection(s){
   if(!el) return;
   const dogStations=MICHINOEKI_DATA.filter(st=>{
     const fac=getStationFacilities(st);
-    return fac.dog.hasRun||fac.dogRun>=2;
+    return fac.dog.hasRun===true;
   });
   const visitedDog=dogStations.filter(st=>{const i=getVisitInfo(st.id);return i&&i.visited;}).length;
   const unvisitedDog=dogStations.filter(st=>{const i=getVisitInfo(st.id);return !(i&&i.visited);});
@@ -698,16 +698,16 @@ function renderDogFriendlySection(s){
         `<span class="lifestyle-icon">🐕</span>`+
         `<div class="lifestyle-header-text">`+
           `<div class="lifestyle-title">犬連れ旅の道の駅</div>`+
-          `<div class="lifestyle-subtitle">ドッグラン・ペット同伴エリアのある駅</div>`+
+          `<div class="lifestyle-subtitle">公式サイトにドッグランの掲載あり（営業状況は要確認）</div>`+
         `</div>`+
       `</div>`+
       `<div class="lifestyle-stats">`+
-        `<div class="lifestyle-stat"><span class="lifestyle-stat-num">${dogStations.length}</span><span class="lifestyle-stat-label">犬連れ対応</span></div>`+
+        `<div class="lifestyle-stat"><span class="lifestyle-stat-num">${dogStations.length}</span><span class="lifestyle-stat-label">掲載確認済み</span></div>`+
         `<div class="lifestyle-stat"><span class="lifestyle-stat-num">${visitedDog}</span><span class="lifestyle-stat-label">訪問済み</span></div>`+
         `<div class="lifestyle-stat"><span class="lifestyle-stat-num">${dogStations.length-visitedDog}</span><span class="lifestyle-stat-label">未訪問</span></div>`+
       `</div>`+
       (recommend.length>0?
-        `<div class="lifestyle-recommend-title">🐾 全国のおすすめ未訪問駅</div>`+
+        `<div class="lifestyle-recommend-title">🐾 未訪問の駅</div>`+
         `<div class="lifestyle-recommend">`+
         recommend.map(st=>{
           const fac=getStationFacilities(st);
@@ -727,138 +727,17 @@ function renderDogFriendlySection(s){
 // ===== 車中泊スポットセクション =====
 function renderVanlifeSection(s){
   const el=document.getElementById("vanlife-section");
-  if(!el) return;
-  const vanStations=MICHINOEKI_DATA.filter(st=>{
-    const fac=getStationFacilities(st);
-    return fac.vanlife>=3;
-  });
-  const visitedVan=vanStations.filter(st=>{const i=getVisitInfo(st.id);return i&&i.visited;}).length;
-  const unvisitedVan=vanStations.filter(st=>{const i=getVisitInfo(st.id);return !(i&&i.visited);});
-  const recommend=spreadByRegion(unvisitedVan,5);
-
-  el.innerHTML=
-    `<div class="lifestyle-card vanlife-card">`+
-      `<div class="lifestyle-header">`+
-        `<span class="lifestyle-icon">🚐</span>`+
-        `<div class="lifestyle-header-text">`+
-          `<div class="lifestyle-title">車中泊スポット</div>`+
-          `<div class="lifestyle-subtitle">愛犬とゆっくり過ごせる道の駅</div>`+
-        `</div>`+
-      `</div>`+
-      `<div class="lifestyle-stats">`+
-        `<div class="lifestyle-stat"><span class="lifestyle-stat-num">${vanStations.length}</span><span class="lifestyle-stat-label">おすすめスポット</span></div>`+
-        `<div class="lifestyle-stat"><span class="lifestyle-stat-num">${visitedVan}</span><span class="lifestyle-stat-label">訪問済み</span></div>`+
-        `<div class="lifestyle-stat"><span class="lifestyle-stat-num">${vanStations.length-visitedVan}</span><span class="lifestyle-stat-label">未訪問</span></div>`+
-      `</div>`+
-      `<div class="vanlife-tips">`+
-        `<div class="vanlife-tip">💡 車中泊のマナー：エンジン停止・ゴミ持ち帰り・長期滞在禁止</div>`+
-      `</div>`+
-      (recommend.length>0?
-        `<div class="lifestyle-recommend-title">🚐 全国のおすすめ未訪問スポット</div>`+
-        `<div class="lifestyle-recommend">`+
-        recommend.map(st=>{
-          const fac=getStationFacilities(st);
-          return `<div class="lifestyle-chip" onclick="openStationDetail(${st.id})">`+
-            `${PREF_EMOJI[st.pref]||"📍"} ${st.name}`+
-            `<span class="lifestyle-chip-tags">`+
-              `<span class="mini-tag van-tag">${renderStars(fac.vanlife,5)}</span>`+
-            `</span>`+
-            `<span class="lifestyle-chip-pref">${st.pref}</span></div>`;
-        }).join("")+
-        `</div>`:"")+
-    `</div>`;
+  if(el) el.innerHTML='<div class="lifestyle-card vanlife-card"><div class="lifestyle-title">🚐 仮眠と宿泊の違い</div>'+parkingGuide+'</div>';
 }
+
+const parkingGuide=`<p>運転中の疲労回復のため、車内で仮眠できます。公共の駐車場での宿泊は原則ご遠慮ください。宿泊する場合は専用区画の有無と予約条件を施設にご確認ください。</p>
+  <a class="sd-url-link" href="https://www.mlit.go.jp/road/soudan/soudan_03_04.html" target="_blank" rel="noopener">国土交通省の案内を見る ↗</a>`;
 
 // ===== RVパーク検索セクション =====
-let _rvInitialized=false;
 function renderRVParkSection(){
   const el=document.getElementById("rvpark-section");
-  if(!el) return;
-  if(_rvInitialized) return;
-  _rvInitialized=true;
-
-  const rvParks=[
-    {name:"RVパーク 道の駅ならは",pref:"福島県",features:["電源あり","温泉隣接","ペットOK"],price:"2,000円〜/泊",tel:"0240-25-8571"},
-    {name:"RVパーク 道の駅川場田園プラザ",pref:"群馬県",features:["電源あり","トイレ24h","ペットOK"],price:"2,500円〜/泊",tel:"0278-52-3711",url:"https://www.denenplaza.co.jp/"},
-    {name:"RVパーク 道の駅うつのみや ろまんちっく村",pref:"栃木県",features:["電源あり","温泉","ドッグラン"],price:"3,000円〜/泊",tel:"028-665-8800",url:"https://www.romanticmura.com/"},
-    {name:"RVパーク 道の駅伊東マリンタウン",pref:"静岡県",features:["電源あり","温泉","海沿い"],price:"2,500円〜/泊",tel:"0557-38-3811",url:"https://ito-marinetown.co.jp/"},
-    {name:"RVパーク 道の駅たかねざわ 元気あっぷむら",pref:"栃木県",features:["電源あり","温泉","広い"],price:"2,000円〜/泊",tel:"028-676-1126",url:"https://www.genkiupmura.com/"},
-    {name:"RVパーク 道の駅あさひかわ",pref:"北海道",features:["電源あり","ゴミ処理可","ペットOK"],price:"2,000円〜/泊",tel:"0166-25-7960"},
-    {name:"RVパーク 道の駅みなかみ水紀行館",pref:"群馬県",features:["電源あり","川沿い","ペットOK"],price:"2,000円〜/泊",tel:"0278-72-1425"},
-    {name:"RVパーク 道の駅富士吉田",pref:"山梨県",features:["電源あり","富士山ビュー","トイレ24h"],price:"3,000円〜/泊",tel:"0555-21-1033"},
-    {name:"RVパーク 道の駅氷見漁港場外市場ひみ番屋街",pref:"富山県",features:["電源あり","海鮮市場","温泉近く"],price:"2,500円〜/泊",tel:"0766-72-3400",url:"https://himi-banya.jp/"},
-    {name:"RVパーク 道の駅神戸フルーツ・フラワーパーク",pref:"兵庫県",features:["電源あり","ドッグラン","広い敷地"],price:"3,000円〜/泊",tel:"078-954-1000",url:"https://fruit-flowerpark.jp/"},
-    {name:"RVパーク 道の駅桜島",pref:"鹿児島県",features:["電源あり","温泉","絶景"],price:"2,000円〜/泊",tel:"099-245-2011"},
-    {name:"RVパーク 道の駅おおき",pref:"福岡県",features:["電源あり","ペットOK","静か"],price:"1,500円〜/泊",tel:"0944-75-2150"},
-    {name:"RVパーク 道の駅すばしり",pref:"静岡県",features:["電源あり","富士山近く","広い"],price:"2,500円〜/泊",tel:"0550-75-6363"},
-    {name:"RVパーク 道の駅サンピコごうつ",pref:"島根県",features:["電源あり","海沿い","ペットOK"],price:"2,000円〜/泊",tel:"0855-52-7288"},
-    {name:"RVパーク 道の駅しんよしとみ",pref:"福岡県",features:["電源あり","温泉近く","静か"],price:"1,500円〜/泊",tel:"0979-37-7234"},
-  ];
-
-  el.innerHTML=
-    `<div class="lifestyle-card rvpark-card">`+
-      `<div class="lifestyle-header">`+
-        `<span class="lifestyle-icon">🅿️</span>`+
-        `<div class="lifestyle-header-text">`+
-          `<div class="lifestyle-title">RVパーク（道の駅併設）</div>`+
-          `<div class="lifestyle-subtitle">電源・トイレ完備の公認車中泊スポット</div>`+
-        `</div>`+
-      `</div>`+
-      `<div class="rvpark-info">`+
-        `<div class="rvpark-stat-row">`+
-          `<div class="lifestyle-stat"><span class="lifestyle-stat-num">644</span><span class="lifestyle-stat-label">全国RVパーク</span></div>`+
-          `<div class="lifestyle-stat"><span class="lifestyle-stat-num">${rvParks.length}+</span><span class="lifestyle-stat-label">道の駅併設</span></div>`+
-        `</div>`+
-      `</div>`+
-      `<div class="rvpark-filter">`+
-        `<select id="rvpark-region" class="ls-select"><option value="">全国</option>`+
-          Object.keys(REGIONS).map(r=>`<option value="${r}">${r}</option>`).join("")+
-        `</select>`+
-        `<select id="rvpark-feature" class="ls-select"><option value="">設備で絞る</option><option value="ペットOK">ペットOK</option><option value="ドッグラン">ドッグラン</option><option value="温泉">温泉あり</option><option value="電源あり">電源あり</option></select>`+
-        `<button id="rvpark-search-btn" class="ls-search-btn rvpark-btn">🔍 検索</button>`+
-      `</div>`+
-      `<a href="https://www.kurumatabi.com/" target="_blank" rel="noopener" class="rvpark-more-link">📋 RVパーク全一覧を見る（くるま旅クラブ） ↗</a>`+
-      `<div id="rvpark-results" class="rvpark-results">`+
-        rvParks.slice(0,5).map(rv=>renderRVParkItem(rv)).join("")+
-      `</div>`+
-    `</div>`;
-
-  document.getElementById("rvpark-search-btn").addEventListener("click",()=>{
-    const region=document.getElementById("rvpark-region").value;
-    const feature=document.getElementById("rvpark-feature").value;
-    let filtered=rvParks;
-    if(region){
-      const prefs=REGIONS[region]||[];
-      filtered=filtered.filter(rv=>prefs.includes(rv.pref));
-    }
-    if(feature){
-      filtered=filtered.filter(rv=>rv.features&&rv.features.some(f=>f.includes(feature)||feature.includes(f)));
-    }
-    const resultsEl=document.getElementById("rvpark-results");
-    if(filtered.length===0){
-      resultsEl.innerHTML=`<div class="ls-empty">条件に合うRVパークが見つかりませんでした</div>`;
-    } else {
-      resultsEl.innerHTML=filtered.map(rv=>renderRVParkItem(rv)).join("");
-    }
-  });
+  if(el) el.innerHTML='<div class="lifestyle-card"><a class="rvpark-more-link" href="https://www.kurumatabi.com/" target="_blank" rel="noopener">宿泊できるRVパークをくるま旅で探す ↗</a></div>';
 }
-
-function renderRVParkItem(rv){
-  return `<div class="rvpark-item">`+
-    `<div class="rvpark-item-header">`+
-      `<span class="rvpark-item-name">${PREF_EMOJI[rv.pref]||""} ${rv.name}</span>`+
-      `<span class="rvpark-item-price">${rv.price||""}</span>`+
-    `</div>`+
-    `<div class="rvpark-item-pref">${rv.pref}</div>`+
-    `<div class="rvpark-item-features">${rv.features.map(f=>`<span class="rvpark-feat">${f}</span>`).join("")}</div>`+
-    `<div class="rvpark-item-actions">`+
-      (rv.tel?`<a href="tel:${rv.tel.replace(/-/g,"")}" class="rvpark-action-btn rvpark-tel">📞 ${rv.tel}</a>`:"")+
-      (rv.booking?`<a href="${rv.booking}" target="_blank" rel="noopener" class="rvpark-action-btn rvpark-book">📋 予約・詳細</a>`:"")+
-      (rv.url&&rv.url!==rv.booking?`<a href="${rv.url}" target="_blank" rel="noopener" class="rvpark-action-btn rvpark-site">🔗 公式サイト</a>`:"")+
-    `</div>`+
-  `</div>`;
-}
-
 // ===== 緊急動物病院セクション =====
 let _vetInitialized=false;
 function renderVetSection(){
@@ -996,7 +875,7 @@ function renderLifestyleSearch(){
         `<span class="lifestyle-icon">🔍</span>`+
         `<div class="lifestyle-header-text">`+
           `<div class="lifestyle-title">おすすめ検索</div>`+
-          `<div class="lifestyle-subtitle">条件を選んで道の駅を探そう</div>`+
+          `<div class="lifestyle-subtitle">犬の条件で絞ると、公式案内で確認できた駅だけを表示します。</div>`+
         `</div>`+
       `</div>`+
       `<div class="ls-filters">`+
@@ -1021,19 +900,7 @@ function renderLifestyleSearch(){
           `<label class="ls-filter-label">無料</label>`+
           `<select id="ls-free" class="ls-select"><option value="">指定なし</option><option value="yes">無料のみ</option></select>`+
         `</div>`+
-        `<div class="ls-filter-group-title">📋 施設条件</div>`+
-        `<div class="ls-filter-row">`+
-          `<label class="ls-filter-label">🐕 犬連れおすすめ</label>`+
-          `<select id="ls-dog" class="ls-select"><option value="0">指定なし</option><option value="2">★★以上</option><option value="3">★★★以上</option></select>`+
-        `</div>`+
-        `<div class="ls-filter-row">`+
-          `<label class="ls-filter-label">🚻 トイレ綺麗度</label>`+
-          `<select id="ls-toilet" class="ls-select"><option value="0">指定なし</option><option value="3">★★★以上</option><option value="4">★★★★以上</option></select>`+
-        `</div>`+
-        `<div class="ls-filter-row">`+
-          `<label class="ls-filter-label">🚐 車中泊おすすめ</label>`+
-          `<select id="ls-vanlife" class="ls-select"><option value="0">指定なし</option><option value="3">★★★以上</option><option value="4">★★★★以上</option></select>`+
-        `</div>`+
+
         `<div class="ls-filter-group-title">📍 エリア</div>`+
         `<div class="ls-filter-row">`+
           `<label class="ls-filter-label">地方</label>`+
@@ -1055,9 +922,7 @@ function runLifestyleSearch(){
   const wantSep=document.getElementById("ls-separated").value==="yes";
   const wantNoCert=document.getElementById("ls-nocert").value==="yes";
   const wantFree=document.getElementById("ls-free").value==="yes";
-  const dogMin=parseInt(document.getElementById("ls-dog").value)||0;
-  const toiletMin=parseInt(document.getElementById("ls-toilet").value)||0;
-  const vanlifeMin=parseInt(document.getElementById("ls-vanlife").value)||0;
+
   const region=document.getElementById("ls-region").value;
   const resultsEl=document.getElementById("ls-results");
 
@@ -1069,21 +934,19 @@ function runLifestyleSearch(){
     if(wantRun&&!fac.dog.hasRun) return null;
     if(wantLarge&&!fac.dog.largeDog) return null;
     if(wantSep&&!fac.dog.separated) return null;
-    if(wantNoCert&&fac.dog.certificateRequired) return null;
-    if(wantFree&&fac.dog.fee!=="無料"&&fac.dog.fee!=="—") return null;
-    if(dogMin&&fac.dogRun<dogMin) return null;
-    if(toiletMin&&fac.toilet<toiletMin) return null;
-    if(vanlifeMin&&fac.vanlife<vanlifeMin) return null;
+    if(wantNoCert&&fac.dog.certificate!=="不要") return null;
+    if(wantFree&&fac.dog.fee!=="無料") return null;
+
     const info=getVisitInfo(st.id);
     return {st,fac,visited:!!(info&&info.visited)};
   }).filter(Boolean);
 
   if(matched.length===0){
-    resultsEl.innerHTML=`<div class="ls-empty">条件に合う道の駅が見つかりませんでした</div>`;
+    resultsEl.innerHTML=`<div class="ls-empty">指定条件を公式情報で確認できた駅はありません。未確認の駅もあります。</div>`;
     return;
   }
 
-  matched.sort((a,b)=>(b.fac.dogRun+b.fac.toilet+b.fac.vanlife)-(a.fac.dogRun+a.fac.toilet+a.fac.vanlife));
+  matched.sort((a,b)=>Number(!!b.fac.dog.hasRun)-Number(!!a.fac.dog.hasRun));
 
   resultsEl.innerHTML=
     `<div class="ls-count">${matched.length}件の道の駅が見つかりました</div>`+
@@ -1092,7 +955,7 @@ function runLifestyleSearch(){
       if(m.fac.dog.hasRun) tags.push("🐕 ドッグラン");
       if(m.fac.dog.largeDog) tags.push("🐕‍🦺 大型犬OK");
       if(m.fac.dog.separated) tags.push("↔️ 分離あり");
-      if(!m.fac.dog.certificateRequired) tags.push("📄 証明書不要");
+      if(m.fac.dog.certificate==="不要") tags.push("📄 証明書不要");
       if(m.fac.dog.fee==="無料") tags.push("💰 無料");
       return `<div class="ls-result-item" onclick="openStationDetail(${m.st.id})">`+
         `<div class="ls-result-header">`+
@@ -1101,11 +964,7 @@ function runLifestyleSearch(){
         `</div>`+
         `<div class="ls-result-pref">${m.st.pref} ${m.st.location}</div>`+
         (tags.length>0?`<div class="ls-result-tags">${tags.map(t=>`<span class="ls-tag">${t}</span>`).join("")}</div>`:"")+
-        `<div class="ls-result-ratings">`+
-          `<span class="ls-rating">🐕${renderStars(m.fac.dogRun,5)}</span>`+
-          `<span class="ls-rating">🚻${renderStars(m.fac.toilet,5)}</span>`+
-          `<span class="ls-rating">🚐${renderStars(m.fac.vanlife,5)}</span>`+
-        `</div>`+
+        (m.fac.dog.hasRun?"":"<small>ドッグラン未確認</small>")+
       `</div>`;
     }).join("")+
     (matched.length>20?`<div class="ls-more">他 ${matched.length-20}件</div>`:"");
@@ -1672,61 +1531,10 @@ const detailHeader=document.getElementById("station-detail-header");
 const detailBody=document.getElementById("station-detail-body");
 
 function getStationFacilities(st){
-  const cat=typeof STAMP_CATALOG!=="undefined"&&STAMP_CATALOG[st.id];
-  const name=st.name+st.location;
-  const hasDog=cat&&cat.dog_friendly_icon==="paw_large";
-  const hasDogMaybe=cat&&cat.dog_friendly_icon==="paw";
-  const hasOnsen=/温泉|湯|spa/i.test(name);
-  const hasPark=/公園|パーク|広場|緑|花|森|自然|高原/.test(name);
-  const hasRV=/RV|キャンプ|オート|車中泊/.test(name);
-  const hasQuiet=/里|高原|湖|峠|山|森|海|浜/.test(name);
-  const hasDogKW=/犬|ドッグ|ペット|わんこ/.test(name);
+  // Only fields explicitly documented by the operator belong in search.
+  const dog=(typeof DOGRUN_REAL==="undefined"?[]:DOGRUN_REAL).find(r=>r.name===st.name && r.pref===st.pref && r.url && r.checkedAt);
+  return {dog:dog||{}};
 
-  let dogRun=hasDog?3:hasDogMaybe?2:hasDogKW?2:1;
-  let toilet=hasPark||hasOnsen?4:hasDog?3:2+((st.id%3===0)?1:0);
-  if(toilet>5)toilet=5;
-  let vanlife=hasRV?5:hasQuiet&&hasPark?4:hasQuiet?3:hasPark?3:2;
-
-  const dog={
-    hasRun: hasDog||hasDogKW||(hasPark&&hasDogMaybe),
-    runType: hasDog?"専用ドッグラン":(hasDogKW?"ペットエリア":(hasDogMaybe&&hasPark?"広場利用可":"なし/不明")),
-    largeDog: hasDog||hasPark,
-    separated: hasDog,
-    size: hasDog?"広い":(hasPark?"普通":"狭い/不明"),
-    certificate: hasDog?"狂犬病・混合ワクチン証明書":(hasDogMaybe?"狂犬病証明書推奨":"不要/不明"),
-    certificateRequired: hasDog,
-    fee: hasDog?(st.id%5===0?"有料（300〜500円程度）":"無料"):"—",
-    leash: !hasDog,
-    water: hasDog||hasDogMaybe||hasOnsen,
-    shade: hasPark||hasQuiet,
-    petFriendlyShop: hasOnsen||(st.id%4===0),
-    notes: hasDog?"ドッグラン併設の道の駅":(hasDogMaybe?"ペット同伴散歩可能エリアあり":(hasPark?"敷地が広くお散歩しやすい":"リード着用でペット同伴可")),
-    source: "estimated"
-  };
-
-  if(typeof DOGRUN_REAL!=="undefined"){
-    const real=DOGRUN_REAL.find(r=>r.name===st.name&&r.pref===st.pref);
-    if(real){
-      dog.hasRun=real.hasRun; dog.runType=real.runType; dog.largeDog=real.largeDog;
-      dog.separated=real.separated; dog.size=real.size; dog.certificate=real.certificate;
-      dog.certificateRequired=real.certificateRequired; dog.fee=real.fee;
-      dog.leash=!real.leashFree; dog.water=real.water; dog.shade=real.shade;
-      if(real.notes) dog.notes=real.notes;
-      dog.source="real";
-      dogRun=real.hasRun?4:2;
-    }
-  }
-
-  const userContrib=loadUserContrib(st.id);
-  if(userContrib){
-    Object.assign(dog,userContrib);
-    dog.source="user";
-    if(userContrib.dogRun) dogRun=userContrib.dogRun;
-    if(userContrib.toilet) toilet=userContrib.toilet;
-    if(userContrib.vanlife) vanlife=userContrib.vanlife;
-  }
-
-  return {dogRun,toilet:Math.min(toilet,5),vanlife:Math.min(vanlife,5),dog};
 }
 
 const USER_CONTRIB_KEY="michinoeki_user_contrib";
@@ -1737,7 +1545,12 @@ function loadUserContrib(stationId){
   return loadUserContribData()[stationId]||null;
 }
 function saveUserContrib(stationId, data){
-  try{ const d=loadUserContribData(); d[stationId]=data; localStorage.setItem(USER_CONTRIB_KEY,JSON.stringify(d)); }catch(e){ if(e.name==="QuotaExceededError"||e.code===22) alert("ストレージ容量が不足しています。バックアップをお勧めします。"); }
+  try{
+    const d=loadUserContribData();
+    d[stationId]=data;
+    localStorage.setItem(USER_CONTRIB_KEY,JSON.stringify(d));
+    return true;
+  } catch { alert("メモを保存できませんでした。空き容量をご確認ください。"); return false; }
 }
 
 function renderStars(n,max){
@@ -1770,36 +1583,21 @@ function openStationDetail(stationId){
   const d=fac.dog;
   html+=`<div class="sd-section sd-facility-section">`;
   html+=`<div class="sd-section-title">🐕 わんこ情報</div>`;
-  html+=`<div class="sd-dog-grid">`;
-  html+=`<div class="sd-dog-row"><span class="sd-dog-icon">${d.hasRun?"✅":"❌"}</span><span class="sd-dog-key">ドッグラン</span><span class="sd-dog-val">${escapeHtml(d.runType)}</span></div>`;
-  html+=`<div class="sd-dog-row"><span class="sd-dog-icon">${d.largeDog?"✅":"⚠️"}</span><span class="sd-dog-key">大型犬</span><span class="sd-dog-val">${d.largeDog?"OK":"要確認"}</span></div>`;
-  html+=`<div class="sd-dog-row"><span class="sd-dog-icon">${d.separated?"✅":"—"}</span><span class="sd-dog-key">小型/大型 分離</span><span class="sd-dog-val">${d.separated?"分離あり":"分離なし/不明"}</span></div>`;
-  html+=`<div class="sd-dog-row"><span class="sd-dog-icon">📐</span><span class="sd-dog-key">広さ</span><span class="sd-dog-val">${escapeHtml(d.size)}</span></div>`;
-  html+=`<div class="sd-dog-row"><span class="sd-dog-icon">📄</span><span class="sd-dog-key">証明書</span><span class="sd-dog-val">${escapeHtml(d.certificate)}</span></div>`;
-  html+=`<div class="sd-dog-row"><span class="sd-dog-icon">💰</span><span class="sd-dog-key">料金</span><span class="sd-dog-val">${escapeHtml(d.fee)}</span></div>`;
-  html+=`<div class="sd-dog-row"><span class="sd-dog-icon">${d.leash?"🔗":"🐕‍🦺"}</span><span class="sd-dog-key">リード</span><span class="sd-dog-val">${d.leash?"リード必須":"ドッグラン内は自由"}</span></div>`;
-  html+=`<div class="sd-dog-row"><span class="sd-dog-icon">${d.water?"💧":"—"}</span><span class="sd-dog-key">水飲み場</span><span class="sd-dog-val">${d.water?"あり":"不明"}</span></div>`;
-  html+=`<div class="sd-dog-row"><span class="sd-dog-icon">${d.shade?"🌳":"—"}</span><span class="sd-dog-key">日陰・屋根</span><span class="sd-dog-val">${d.shade?"あり":"不明"}</span></div>`;
-  html+=`<div class="sd-dog-row"><span class="sd-dog-icon">${d.petFriendlyShop?"🛒":"—"}</span><span class="sd-dog-key">ペット同伴ショップ</span><span class="sd-dog-val">${d.petFriendlyShop?"一部店舗OK":"不可/不明"}</span></div>`;
-  html+=`</div>`;
-  if(d.notes) html+=`<div class="sd-dog-notes">📝 ${escapeHtml(d.notes)}</div>`;
-  const isReal=d.source==="real";
-  if(!isReal){
-    html+=`<div class="sd-estimated-banner">⚠️ この情報はAI推定です。実際と異なる場合があります</div>`;
-  } else {
-    html+=`<div class="sd-verified-banner">✅ 実地調査に基づく情報です</div>`;
+  const yesNo=v=>v===true?"あり":v===false?"なし":"未確認";
+  const row=(label,value)=>`<div class="sd-dog-row"><span class="sd-dog-key">${label}</span><span class="sd-dog-val">${escapeHtml(value||"未確認")}</span></div>`;
+  if(d.url) html+=`<a class="sd-url-link" href="${escapeHtml(d.url)}" target="_blank" rel="noopener">公式案内 ↗（${d.checkedAt} 確認）</a><p>当日の営業状況や利用規約は公式案内をご確認ください。</p>`;
+  html+='<div class="sd-dog-grid">'+row("ドッグラン",yesNo(d.hasRun))+row("大型犬",d.largeDog===true?"利用可":d.largeDog===false?"利用不可":null)+row("エリア分離",yesNo(d.separated))+row("証明書",d.certificate)+row("料金",d.fee)+'</div>';
+  if(d.notes) html+=`<p>${escapeHtml(d.notes)}</p>`;
+  html+='<h4>宿泊専用区画：未確認</h4>'+parkingGuide;
+  const memo=loadUserContrib(st.id);
+  if(memo){
+    html+='<h4>自分のメモ（この端末のみ）</h4>'+escapeHtml(memo.updatedAt||"");
+    for(const [key,label] of Object.entries({runType:"犬用エリア",largeDog:"大型犬対応",separated:"分離",size:"広さ",certificate:"証明書",fee:"料金",water:"水飲み場",toilet:"トイレ評価",vanlife:"車中泊評価",userComment:"コメント"})){
+      const value=memo[key];
+      if(value!=null) html+=row(label,typeof value==="boolean"?yesNo(value):String(value));
+    }
   }
-  html+=`<button class="sd-contribute-btn" id="sd-contribute-btn">📝 この駅の情報を投稿する</button>`;
-  html+=`</div>`;
-
-  html+=`<div class="sd-section sd-facility-section">`;
-  html+=`<div class="sd-section-title">📋 施設評価</div>`;
-  html+=`<div class="sd-facility-grid">`;
-  html+=`<div class="sd-facility-item"><div class="sd-facility-label">🐕 犬連れおすすめ度</div><div class="sd-facility-stars">${renderStars(fac.dogRun,5)}</div></div>`;
-  html+=`<div class="sd-facility-item"><div class="sd-facility-label">🚻 トイレ綺麗度</div><div class="sd-facility-stars">${renderStars(fac.toilet,5)}</div></div>`;
-  html+=`<div class="sd-facility-item"><div class="sd-facility-label">🚐 車中泊おすすめ度</div><div class="sd-facility-stars">${renderStars(fac.vanlife,5)}</div></div>`;
-  html+=`</div>`;
-  html+=`</div>`;
+  html+='<button class="sd-contribute-btn" id="sd-contribute-btn">📝 自分のメモを編集</button></div>';
 
   if(typeof EMERGENCY_VETS!=="undefined"&&EMERGENCY_VETS.length>0){
     const nearVets=EMERGENCY_VETS.filter(v=>v.pref===st.pref);
@@ -1930,13 +1728,15 @@ function openContribModal(stationId){
   const st=MICHINOEKI_DATA.find(s=>s.id===stationId);
   if(!st) return;
   document.getElementById("contrib-station-name").textContent=`${PREF_EMOJI[st.pref]||""} ${st.pref} — ${st.name}`;
+  document.querySelectorAll("#contrib-modal select").forEach(el=>el.selectedIndex=0);
+  document.getElementById("contrib-comment").value="";
   const existing=loadUserContrib(stationId);
   if(existing){
     if(existing.runType) document.getElementById("contrib-dogrun").value=existing.runType;
     if(existing.largeDog!==undefined) document.getElementById("contrib-largedog").value=String(existing.largeDog);
     if(existing.separated!==undefined) document.getElementById("contrib-separated").value=String(existing.separated);
     if(existing.size) document.getElementById("contrib-size").value=existing.size;
-    if(existing.certificate) document.getElementById("contrib-cert").value=existing.certificateRequired?"必要":"推奨";
+    if(existing.certificate) document.getElementById("contrib-cert").value=existing.certificateRequired?"必要":existing.certificate==="不要"?"不要":"推奨";
     if(existing.fee) document.getElementById("contrib-fee").value=existing.fee==="無料"?"無料":"有料";
     if(existing.water!==undefined) document.getElementById("contrib-water").value=String(existing.water);
     if(existing.toilet) document.getElementById("contrib-toilet").value=String(existing.toilet);
@@ -1975,10 +1775,10 @@ document.getElementById("contrib-submit").addEventListener("click",()=>{
   const comment=document.getElementById("contrib-comment").value.trim();
   if(comment) data.userComment=comment;
   data.updatedAt=new Date().toISOString().slice(0,10);
-  saveUserContrib(sid, data);
+  if(!saveUserContrib(sid, data)) return;
   modal.hidden=true;
   openStationDetail(sid);
-  alert("情報を投稿しました！ありがとうございます 🐾");
+  alert("この端末にメモを保存しました 🐾");
 });
 
 function addPhotoToStation(stationId, dataUrl){
