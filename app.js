@@ -482,7 +482,7 @@ let currentFilter="all";
 function render(){
   const s=calcStats();
   _lsInitialized=false;
-  renderWelcomeBar(s); renderDashSummary(s); renderNextQuest(s); renderPremiumNudge(s); renderHomeRecent(s); renderAchievedTitles(s); renderDogFriendlySection(s); renderVanlifeSection(s); renderRVParkSection(); renderVetSection(); renderLifestyleSearch(); renderAlmostComplete(s);
+  travel.home(s); renderWelcomeBar(s); renderDashSummary(s); renderNextQuest(s); renderPremiumNudge(s); renderHomeRecent(s); renderAchievedTitles(s); renderDogFriendlySection(s); renderVanlifeSection(s); renderRVParkSection(); renderVetSection(); renderLifestyleSearch(); renderAlmostComplete(s);
   renderList(s); renderStampbook(s); renderMap(s); renderStats(s); renderStatsMapTeaser(s); renderBadges(s);
   renderAlmostMapHint();
   if(typeof updatePCSidebar==="function") updatePCSidebar();
@@ -1095,16 +1095,17 @@ function renderList(s){
           openStationDetail(st.id);
         });
 
-        infoDiv.addEventListener("click",e=>{
+      }
+      infoDiv.style.cursor="pointer";
+      infoDiv.addEventListener("click",e=>{
           if(e.target.closest(".station-actions")) return;
           openStationDetail(st.id);
-        });
-      }
+      });
 
       row.appendChild(stampBtn); row.appendChild(infoDiv); row.appendChild(actionsDiv); list.appendChild(row);
     });
 
-    if(openPrefs.has(pref)){card.classList.add("open");list.classList.add("open");header.querySelector(".chevron").textContent="▼";}
+    if(q||openPrefs.has(pref)){card.classList.add("open");list.classList.add("open");header.querySelector(".chevron").textContent="▼";}
     header.addEventListener("click",()=>{
       card.classList.toggle("open");list.classList.toggle("open");
       const o=list.classList.contains("open"); header.querySelector(".chevron").textContent=o?"▼":"▶";
@@ -1593,11 +1594,11 @@ function openStationDetail(stationId){
       `<div class="sd-name">${st.name}</div>`+
       `<div class="sd-meta">${st.pref} ${st.location}</div>`+
     `</div>`+
-    `<div class="sd-date">${visited?"📅 "+(info.date||"—"):visitBadge}</div>`;
+    `<div class="sd-date">${visited?"📅 "+(escapeHtml(info.date||"—")):visitBadge}</div>`;
 
   const fac=getStationFacilities(st);
 
-  let html="";
+  let html=travel.actions(st);
 
   const d=fac.dog;
   html+=`<div class="sd-section sd-facility-section">`;
@@ -1689,6 +1690,7 @@ function openStationDetail(stationId){
   }
 
   detailBody.innerHTML=html;
+  travel.bind(st.id);
 
   document.querySelectorAll(".sd-photo-thumb").forEach(img=>{
     img.addEventListener("click",()=>{
@@ -1882,7 +1884,7 @@ stampConfirm.addEventListener("click",()=>{if(stampSelectedId===null)return;cons
 // ===== バックアップ =====
 function isPlainObject(value){ return !!value&&typeof value==="object"&&!Array.isArray(value); }
 function createBackupData(){
-  const backup={app:"michinowan",schemaVersion:2,manual:loadManual(),dismissed:loadDismissed(),settings:loadSettings(),userContrib:loadUserContribData(),exportedAt:new Date().toISOString()};
+  const backup={app:"michinowan",schemaVersion:2,travel:travel.read(),manual:loadManual(),dismissed:loadDismissed(),settings:loadSettings(),userContrib:loadUserContribData(),exportedAt:new Date().toISOString()};
   const license=loadLicenseCode();
   if(license) backup.license=license;
   return backup;
@@ -1893,6 +1895,7 @@ function validateBackupData(data){
   if(data.dismissed!==undefined&&!Array.isArray(data.dismissed)) return false;
   if(data.settings!==undefined&&!isPlainObject(data.settings)) return false;
   if(data.userContrib!==undefined&&!isPlainObject(data.userContrib)) return false;
+  if(data.travel!==undefined&&!travel.valid(data.travel)) return false;
   if(data.license!==undefined&&typeof data.license!=="string") return false;
   return true;
 }
@@ -1918,6 +1921,7 @@ function importBackupFromText(text){
   try{
     const d=JSON.parse(text);
     if(!validateBackupData(d)){alert("バックアップデータの形式が不正です。");return false;}
+    if(d.travel!==undefined&&!travel.save(d.travel)) return false;
     if(d.manual!==undefined)saveManual(d.manual);
     if(d.dismissed!==undefined)saveDismissed(d.dismissed);
     if(d.settings!==undefined)saveSettings(d.settings);
