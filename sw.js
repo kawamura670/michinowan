@@ -1,16 +1,19 @@
-const CACHE_NAME = 'michinowan-v21';
+const CACHE_NAME = 'michinowan-v22';
 const ASSETS = [
   './',
   './index.html',
-  './style.css',
-  './app.js?v=41',
+  './gunma.html',
+  './tochigi.html',
+  './ibaraki.html',
+  './style.css?v=33',
+  './app.js?v=42',
   './data.js',
   './progress.js',
   './stamp_engine.js',
   './map.js',
   './dogrun_stations.js?v=2',
   './emergency_vets.js',
-  './license_hashes.js',
+  './license_hashes.js?v=1',
   './privacy.html',
   './tokusho.html',
   './icon-192.png',
