@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="review-api" content="">
+<title>旅の口コミ｜みちのわん</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:22px 16px 70px;max-width:620px;font:16px/1.65 system-ui;color:#183b31;background:#f4f6ef}a{color:#14533d}
+section,article{background:white;border-radius:18px;padding:18px;margin:16px 0}h1{font-size:23px}h2{font-size:19px;margin:0}p,small{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+input,textarea,button{font:inherit;max-width:100%}textarea,input[type=file]{display:block;width:100%;margin:8px 0 16px;border:1px solid #adbeac;border-radius:12px;padding:10px}img{width:100%;max-height:380px;object-fit:contain;border-radius:12px}
+button{display:block;width:100%;background:#15543e;color:white;border:none;padding:12px;border-radius:12px;margin:10px 0;cursor:pointer}button:disabled{opacity:.5}[hidden]{display:none!important}
+</style></head><body>
+<a href="./" id="back">← みちのわんに戻る</a>
+<h1 id="name">駅を選んでください</h1>
+<main hidden>
+<section><h2>旅の口コミを書く</h2>
+<p>犬連れで使った場所や注意点を教えてください。人の顔、ナンバー、個人情報は含めず、ご自身の写真を使ってください。</p>
+<label>コメント<textarea id="comment" maxlength="400" rows="4" placeholder="例　小型犬用の入口は広場の奥にありました。"></textarea></label>
+<label>写真1枚（任意）<input type="file" id="photo" accept="image/*"></label>
+<img id="preview" hidden alt="投稿する写真">
+<p id="terms"></p>
+<label><input type="checkbox" id="consent"> 内容と共有範囲を確認しました</label>
+<button id="send" disabled></button>
+<button hidden id="save">写真を保存</button>
+<p id="status" role="status"></p>
+</section>
+<h2>この駅の口コミ</h2><p>利用者の体験談です。最新の利用条件は施設にご確認ください。</p>
+<div id="feed"></div>
+<a id="old" rel="noopener noreferrer" target="_blank">以前の口コミをGitHubで読む ↗</a>
+<p><a href="./tokusho.html">投稿の削除依頼・運営への連絡先</a></p>
+</main>
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const api=document.querySelector('meta[name=review-api]').content;
+const station=Number(new URLSearchParams(location.search).get("station"));
+const st=MICHINOEKI_DATA.find(s=>s.id===station);
+const pending=location.hash==="#moderate";
+const admin=(pending||location.hash==="#published")&&api;
+let token="",photo="",busy=false;
+function validate(){
+  $("send").disabled=busy||!$("consent").checked||!$("comment").value.trim();
+}
+async function request(route,body){
+  const headers=token?{Authorization:"Bearer "+token}:{};
+  const res=await fetch(api+route,{method:body?"POST":"GET",cache:"no-store",credentials:"omit",
+    headers:body?{...headers,"Content-Type":"application/json"}:headers,
+    body:body?JSON.stringify(body):undefined});
+  if(!res.ok)throw Error(res.status);
+  return res.json();
+}
+async function feed(){
+  const feed=$("feed");
+  if(!api){feed.textContent="現在は個別共有のみです。公開投稿は受け付けていません。";return;}
+  try{
+    const data=await request((pending?"/pending":"/reviews")+"?station="+station);
+    feed.replaceChildren();
+    if(!data.length)feed.textContent="該当する口コミはありません。";
+    for(const r of data){
+      const a=document.createElement("article"),title=document.createElement("small"),text=document.createElement("p");
+      title.textContent=r.created.slice(0,10)+" · "+r.id.slice(0,8);
+      text.textContent=r.comment;a.append(title,text);
+      if(r.photo){
+        const img=new Image();img.alt="投稿写真";img.loading="lazy";img.src=r.photo;a.append(img);
+      }
+      if(admin)for(const action of (pending?["approve","delete"]:["delete"])){
+        const b=document.createElement("button");
+        b.textContent=action==="approve"?"公開する":"削除する";
+        b.onclick=async()=>{
+          if(!confirm(b.textContent+"？"))return;
+          try{await request("/"+action,{id:r.id});await refreshFeed();}
+          catch{alert("更新できませんでした。");}
+        };a.append(b);
+      }
+      feed.append(a);
+    }
+  }catch{feed.textContent="口コミを取得できません。通信状況を確認してください。";}
+}
+const refreshFeed=feed;
+function file(){
+  const raw=atob(photo.split(",")[1]);
+  return new File([Uint8Array.from(raw,c=>c.charCodeAt(0))],"trip.jpg",{type:"image/jpeg"});
+}
+$("photo").onchange=async e=>{
+  const f=e.target.files[0];photo="";$("preview").hidden=$("save").hidden=true;
+  $("consent").checked=false;validate();if(!f)return;
+  busy=true;validate();e.target.disabled=true;
+  try{
+    const img=await createImageBitmap(f),scale=Math.min(1,1024/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);img.close();
+    const value=c.toDataURL("image/jpeg",.78);
+    if(value.length>800000)throw Error();
+    photo=value;$("preview").src=photo;$("preview").hidden=false;
+    $("status").textContent="写真を縮小して撮影位置などのメタデータを除きました。";
+  }catch{e.target.value="";$("status").textContent="写真を処理できませんでした。別の画像を選んでください。";}
+  finally{busy=false;e.target.disabled=false;validate();}
+};
+$("consent").onchange=validate;
+$("comment").oninput=()=>{$("consent").checked=false;validate();};
+$("send").onclick=async()=>{
+  const comment=$("comment").value.trim();
+  if(!comment||!$("consent").checked||busy)return;
+  busy=true;validate();$("comment").disabled=$("photo").disabled=true;
+  try{
+    if(api){
+      const result=await request("/reviews",{station,comment,photo,consent:true});
+      $("status").textContent="確認待ちです。受付番号 "+result.id;
+      $("comment").value=$("photo").value=photo="";$("preview").hidden=true;
+    }else{
+      const text=st.pref+" 道の駅"+st.name+"\n"+comment+"\n"+$("back").href;
+      const files=photo?[file()]:[];
+      if(navigator.share&&(!files.length||navigator.canShare?.({files}))){
+        await navigator.share(files.length?{text,files}:{text});
+        $("status").textContent="共有メニューを閉じました。アプリ内には公開されません。";
+      }else{
+        $("save").hidden=!photo;
+        await navigator.clipboard.writeText(text);
+        $("status").textContent="文章をコピーしました。"+(photo?"写真は別に保存できます。":"");
+      }
+    }
+  }catch(e){$("status").textContent=e.name==="AbortError"?"共有を取り消しました。":api?"送信できませんでした。時間をおいてお試しください。":"共有できませんでした。文章を選択してコピーしてください。";}
+  finally{busy=false;$("comment").disabled=$("photo").disabled=false;$("consent").checked=false;validate();}
+};
+$("save").onclick=()=>{const a=document.createElement("a");a.href=photo;a.download="trip.jpg";a.click();};
+if(st){
+  $("back").href="./?station="+station;
+  $("old").href="https://github.com/kawamura670/michinowan/issues?q="+encodeURIComponent('is:issue in:title "michinowan'+station+'review"');
+  $("name").textContent=st.pref+" · "+st.name;
+  $("terms").textContent=api?"駅名・文章・選んだ写真を運営に送信し、審査後に一般公開します。個人メモやプロフィールは送信しません。":"共有メニューで送信先を選びます。自動的に運営や一般に公開されることはありません。";
+  $("send").textContent=api?"審査に送る":"口コミを共有・コピー";
+  document.querySelector("main").hidden=false;
+  if(admin){token=prompt("管理用トークン");document.querySelector("section").hidden=true;}
+  feed();
+}
+</script></body></html>

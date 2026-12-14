@@ -1561,21 +1561,12 @@ function renderStars(n,max){
 }
 
 function reviewLinks(st){
-  const issues="https://github.com/kawamura670/michinowan/issues";
-  const key="michinowan"+st.id+"review";
-  const query=new URLSearchParams({q:'is:issue in:title "'+key+'" sort:created-desc'});
-  const draft=new URLSearchParams({
-    title:"["+key+"] "+st.pref+" "+st.name+" の口コミ",
-    body:"訪問年月：\n犬連れで利用した場所：\n気づいた点・注意点：\n\n※タイトルの識別子は残してください。個人情報や現在地は記載しないでください。"
-  });
   return `<section class="sd-section trip-reviews">
     <h3 class="sd-section-title">この駅の口コミ</h3>
-    <p>利用者の体験談です。最新の利用条件は施設にご確認ください。</p>
-    <div class="trip-links">
-      <a href="${issues}?${escapeHtml(query.toString())}" target="_blank" rel="noopener noreferrer">口コミを読む ↗</a>
-      <a href="${issues}/new?${escapeHtml(draft.toString())}" target="_blank" rel="noopener noreferrer">投稿画面へ ↗</a>
+    <p>GitHubへのログインなしで、写真とコメントを共有できます。個人メモは送信されません。</p>
+    <div class="trip-links" style="grid-template-columns:1fr">
+      <a href="reviews.html?station=${st.id}" id="jp-review">口コミを見る・書く →</a>
     </div>
-    <p>GitHubで開きます。投稿にはログインが必要で、アカウント名と内容が全体に公開されます。個人情報は書かないでください。自分のメモは送信されません。</p>
   </section>`;
 }
 
@@ -1690,6 +1681,7 @@ function openStationDetail(stationId){
   }
 
   detailBody.innerHTML=html;
+  document.getElementById("jp-review").onclick=()=>saveStationDetail();
   const source=document.createElement("small");
   source.id="n-source";
   detailBody.querySelector(".j-actions")?.after(source);
@@ -2206,6 +2198,11 @@ const nearbyScript=document.createElement("script");
 nearbyScript.src="nearby.js?v=1";
 nearbyScript.onerror=()=>{document.getElementById("n-open").textContent="地図を読み込めません。再読み込みしてください";};
 document.head.appendChild(nearbyScript);
+const plus=document.createElement("script");
+plus.src="journey-plus.js?v=1";
+document.head.appendChild(plus);
+const reviewNotice=document.querySelector("#legal-privacy h3:nth-of-type(2)")?.previousElementSibling;
+if(reviewNotice?.textContent.includes("GitHub"))reviewNotice.textContent="口コミは自分で選んだ相手に共有できます。公開投稿が有効な場合のみ、同意して送信した文章と写真を運営が確認し、承認後に公開します。暗号化バックアップは選択した保存先に手動で保存されます。";
 const linkedStation=new URLSearchParams(location.search).get("station");
 if(linkedStation && /^\d+$/.test(linkedStation)) openStationDetail(Number(linkedStation));
 
