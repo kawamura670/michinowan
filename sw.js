@@ -1,4 +1,4 @@
-const CACHE_NAME = 'michinowan-v24';
+const CACHE_NAME = 'michinowan-v25';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,8 @@ const ASSETS = [
   './ibaraki.html',
   './style.css?v=33',
   './travel.js?v=1',
+  './journey-plus.js?v=1',
+  './reviews.html',
   './nearby.js?v=1',
   './stations-map.json?v=1',
   './app.js?v=42',
@@ -38,7 +40,7 @@ self.addEventListener('activate', function(e) {
 });
 
 self.addEventListener('fetch', function(e) {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET'||new URL(e.request.url).origin!==self.location.origin) return;
   e.respondWith(
     fetch(e.request).then(function(res) {
       if (res && res.status === 200 && res.type === 'basic') {
@@ -49,7 +51,7 @@ self.addEventListener('fetch', function(e) {
     }).catch(function() {
       return caches.match(e.request).then(function(cached) {
         if (cached) return cached;
-        if (e.request.mode === 'navigate') return caches.match('./index.html');
+        if (e.request.mode === 'navigate') return caches.match(new URL(e.request.url).pathname.endsWith('/reviews.html')?'./reviews.html':'./index.html');
         return Response.error();
       });
     })
