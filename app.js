@@ -1581,7 +1581,7 @@ function renderStars(n,max){
 function reviewLinks(st){
   return `<section class="sd-section trip-reviews">
     <h3 class="sd-section-title">この駅の口コミ</h3>
-    <p>GitHubへのログインなしで、写真とコメントを共有できます。個人メモは送信されません。</p>
+    <p>個人メモは送信されません。</p>
     <div class="trip-links" style="grid-template-columns:1fr">
       <a href="reviews.html?station=${st.id}" id="jp-review">口コミを見る・書く →</a>
     </div>
@@ -1612,6 +1612,7 @@ function openStationDetail(stationId){
   const d=fac.dog;
   html+=`<div class="sd-section sd-facility-section">`;
   html+=`<div class="sd-section-title">🐕 わんこ情報</div>`;
+  html+=`<a class="dog-map-link" href="${dogMap(st.pref+" "+st.location+" 道の駅 "+st.name+" 周辺")}" target="_blank" rel="noopener noreferrer">この駅周辺のドッグランを探す ↗<small>Google マップ</small></a>`;
   const yesNo=v=>v===true?"あり":v===false?"なし":"未確認";
   const row=(label,value)=>`<div class="sd-dog-row"><span class="sd-dog-key">${label}</span><span class="sd-dog-val">${escapeHtml(value||"未確認")}</span></div>`;
   if(d.url) html+=`<a class="sd-url-link" href="${escapeHtml(d.url)}" target="_blank" rel="noopener">公式案内 ↗（${d.checkedAt} 確認）</a><p>当日の営業状況や利用規約は公式案内をご確認ください。</p>`;
@@ -2197,7 +2198,7 @@ tripStyle.textContent=`#journey,#trip-dialog{color:#163f32;line-height:1.55}
 .j-actions button[aria-pressed=true]{background:#fbe8d2;color:#834316}
 `;
 document.head.appendChild(tripStyle);
-document.querySelector("#legal-privacy h3")?.insertAdjacentHTML("afterend",`<p>愛犬のプロフィール・写真・お気に入りは端末に保存され、バックアップにも含まれます。共有カードにはプレビューの内容が入ります。Google マップを開くと駅名と所在地がGoogleに送られます。</p>`);
+document.querySelector("#legal-privacy h3")?.insertAdjacentHTML("afterend",`<p>愛犬のプロフィール・写真・お気に入りは端末に保存され、バックアップにも含まれます。共有カードにはプレビューの内容が入ります。Google マップを開くと検索した地域名や駅名、所在地がGoogleに送られます。</p>`);
 
 const locationLabel=document.querySelector("#legal-privacy h3:nth-of-type(2)");
 if(locationLabel?.textContent.includes("位置情報"))locationLabel.nextElementSibling.textContent="周辺検索で「現在地から探す」を押し、許可したときだけ現在地を取得します。取得した座標は端末内で直線距離の計算と地図表示に使い、アプリは保存・外部送信しません。「位置を消去」で解除できます。訪問記録は手動です。";
@@ -2209,15 +2210,34 @@ function stationLink(st){
 }
 function refreshRoutes(){
   const saved=travel.read().favorites.map(id=>MICHINOEKI_DATA.find(s=>s.id===id)).filter(Boolean);
-  const dogs=MICHINOEKI_DATA.filter(s=>getStationFacilities(s).dog.hasRun);
-  const picks=dogs.filter(s=>!saved.includes(s)).sort((a,b)=>Number(getStationFacilities(b).dog.largeDog===true)-Number(getStationFacilities(a).dog.largeDog===true));
   document.getElementById("r-saved").innerHTML=saved.map(stationLink).join("")||"<p>駅の詳細で「♡ 行きたい」を押すと、ここから開けます。</p>";
   document.getElementById("r-highlights").innerHTML=(saved.length?
-    `<div class="r-lead"><h2>保存した駅</h2><button data-page="saved">すべて見る（${saved.length}）</button></div>${stationLink(saved[0])}`:"")+
-    `<div class="r-lead"><h2>ドッグランのある駅</h2><button data-run>全${dogs.length}駅へ</button></div>
-    <p class="r-hint">公式案内で確認した駅を掲載中です。</p>`+
-    picks.slice(0,saved.length?1:2).map(stationLink).join("");
+    `<div class="r-lead"><h2>保存した駅</h2><button data-page="saved">すべて見る（${saved.length}）</button></div>${stationLink(saved[0])}`:"");
+  renderDogArea();
 }
+function dogMap(area){
+  return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent((area.trim()+" ドッグラン").trim());
+}
+const dp=document.getElementById("dog-pref"),dt=document.getElementById("dog-town");
+PREF_ORDER.forEach(pref=>dp.add(new Option(pref,pref)));
+document.getElementById("dog-here").href=dogMap("現在地周辺");
+function renderDogArea(){
+  const town=dt.value.trim(),pref=dp.value;
+  dt.setCustomValidity("");
+  const results=document.getElementById("dog-local");
+  results.replaceChildren();
+  if(!town&&!pref)return;
+  const norm=v=>v.normalize("NFKC").replace(/[\s・]/g,"").toLowerCase();
+  const matches=MICHINOEKI_DATA.filter(st=>(!pref||pref===st.pref)&&norm(st.pref+st.location+st.name).includes(norm(town))&&getStationFacilities(st).dog.hasRun);
+  results.innerHTML=matches.length?"<h3>公式案内で確認した併設駅</h3>"+matches.map(stationLink).join(""):"<p>この条件で確認済みの併設駅はありません。周辺施設は上の地図検索で探せます。</p>";
+}
+dp.onchange=dt.oninput=renderDogArea;
+document.getElementById("dog-form").onsubmit=e=>{
+  e.preventDefault();
+  const area=[dp.value,dt.value.trim()].filter(Boolean).join(" ");
+  if(!area){dt.setCustomValidity("都道府県を選ぶか、地名を入力してください。");dt.reportValidity();return;}
+  window.open(dogMap(area),"_blank","noopener,noreferrer");
+};
 window.addEventListener("journey-update",refreshRoutes);
 function updateSize(large){
   document.documentElement.classList.toggle("r-large",large);
@@ -2241,12 +2261,10 @@ document.addEventListener("click",e=>{
     const section=document.getElementById(page.dataset.expand);
     if(section){section.open=true;section.scrollIntoView({block:"start"});}
   }
-  if(e.target.closest("#r-dog,[data-run]")){
-    if(!document.getElementById("n-f0")){switchTab("more");document.getElementById("dog-friendly-section").closest("details").open=true;return;}
-    document.getElementById("n-open").click();
-    document.getElementById("n-reset").click();
-    document.getElementById("n-f0").click();
-    document.getElementById("n-count").scrollIntoView({block:"start"});
+  if(e.target.closest("#r-dog")){
+    document.getElementById("dog-area").scrollIntoView({block:"start"});
+    dp.focus({preventScroll:true});
+
   }
 });
 document.getElementById("r-backup").onclick=()=>document.getElementById("jp-backup")?.click();
@@ -2278,14 +2296,12 @@ applyStoredLicense();
 render();
 
 const nearbyScript=document.createElement("script");
-nearbyScript.src="nearby.js?v=2";
+nearbyScript.src="nearby.js?v=3";
 nearbyScript.onerror=()=>{document.getElementById("n-open").textContent="地図を読み込めません。再読み込みしてください";};
 document.head.appendChild(nearbyScript);
 const plus=document.createElement("script");
 plus.src="journey-plus.js?v=2";
 document.head.appendChild(plus);
-const reviewNotice=document.querySelector("#legal-privacy h3:nth-of-type(2)")?.previousElementSibling;
-if(reviewNotice?.textContent.includes("GitHub"))reviewNotice.textContent="口コミは自分で選んだ相手に共有できます。公開投稿が有効な場合のみ、同意して送信した文章と写真を運営が確認し、承認後に公開します。暗号化バックアップは選択した保存先に手動で保存されます。";
 const linkedStation=new URLSearchParams(location.search).get("station");
 if(linkedStation && /^\d+$/.test(linkedStation)) openStationDetail(Number(linkedStation));
 

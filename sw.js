@@ -1,4 +1,4 @@
-const CACHE_NAME = 'michinowan-v26';
+const CACHE_NAME = 'michinowan-v27';
 const ASSETS = [
   './',
   './index.html',
@@ -6,13 +6,13 @@ const ASSETS = [
   './tochigi.html',
   './ibaraki.html',
   './style.css?v=33',
-  "./road.svg","./route.css?v=1",
+  "./road.svg","./route.css?v=2",
   './travel.js?v=2',
   './journey-plus.js?v=2',
   './reviews.html',
-  './nearby.js?v=2',
+  './nearby.js?v=3',
   './stations-map.json?v=1',
-  './app.js?v=43',
+  './app.js?v=44',
   './data.js',
   './progress.js',
   './stamp_engine.js',

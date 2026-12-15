@@ -56,7 +56,7 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
 .trip-links>*{display:grid;place-items:center;min-height:44px;text-decoration:none;background:#edf5ef;color:#13553c;border:0;border-radius:10px;font:600 13px/1.5 system-ui;text-align:center;cursor:pointer;padding:6px}
 .trip-links button:first-child,.trip-reviews a:first-child{background:#155339;color:white}
 .trip-links>*:hover{box-shadow:inset 0 0 0 2px #639a76}
-</style><link rel="stylesheet" href="route.css?v=1"></head>
+</style><link rel="stylesheet" href="route.css?v=2"></head>
 <body>
 
 <!-- ===== PC用サイドバー（1024px以上で表示） ===== -->
@@ -91,6 +91,18 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
  <button id="n-open" class="route-main" disabled><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/></svg>無料マップで探す　→</button>
  <form id="r-search" class="route-search"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></svg><input type="search" aria-label="駅名・地名" placeholder="駅名・地名を入力"><button>検索</button></form>
  <div class="route-two"><button id="r-dog"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M8 14Q12 7 16 14c6 9-2 5-4 5s-10 4-4-5ZM4 10a1.5 2 0 1 0 0-.1M10 5a1.5 2 0 1 0 0-.1M17 5a1.5 2 0 1 0 0-.1M22 10a1.5 2 0 1 0 0-.1"/></svg>ドッグラン</button><button class="route-stamp" id="r-stamp"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 21h14M4 17v-4h5V9a4 4 0 1 1 6 0v4h5v4Z"/></svg>訪問を記録</button></div>
+ <section id="dog-area" aria-labelledby="dog-title">
+ <h2 id="dog-title">地域でドッグランを探す</h2>
+ <p>公園や民間施設も含めて探せます。</p>
+ <form id="dog-form">
+ <select id="dog-pref" aria-label="都道府県"><option value="">都道府県を選択（任意）</option></select>
+ <input id="dog-town" aria-label="市区町村・観光地名" placeholder="市区町村・観光地名（例：軽井沢）" maxlength="70" type="search">
+ <button type="submit" id="dog-go">Google マップで探す ↗</button>
+ <a id="dog-here" target="_blank" rel="noopener noreferrer">現在地周辺をマップで探す ↗</a>
+ </form>
+ <p class="r-hint">現在地検索にはGoogle マップの位置情報設定が必要です。営業状況や利用条件は各施設にご確認ください。</p>
+ <div id="dog-local"></div>
+ </section>
  <div id="r-highlights"></div>
  <h2>犬連れドライブガイド</h2>
  <nav class="trip-links"><a href="gunma.html">群馬県</a><a href="tochigi.html">栃木県</a><a href="ibaraki.html">茨城県</a></nav>
@@ -454,7 +466,7 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
           <li>愛犬の名前（任意入力の場合）</li>
           <li>アプリの設定情報</li>
         </ul>
-        <p>口コミの閲覧・投稿は外部サイトGitHubで行います。投稿内容とアカウント名は公開されます。アプリ内のメモや写真は自動送信されません。</p><h3>2. 位置情報</h3>
+        <p>口コミは自分で選んだ相手に共有できます。公開投稿が有効な場合のみ、同意して送信した文章と写真を運営が確認し、承認後に公開します。暗号化バックアップは選択した保存先に手動で保存されます。</p><h3>2. 位置情報</h3>
         <p>本アプリは位置情報の取得を行いません。すべての訪問記録はユーザーの手動操作により登録されます。</p>
         <h3>3. 第三者提供</h3>
         <p>本アプリが保存した情報を、開発者が第三者へ販売・提供することはありません。ユーザー自身が端末の共有機能でバックアップ先を選んだ場合は、その選択先へバックアップファイルが送信されます。</p>
@@ -542,7 +554,7 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
         <h3>データ出典</h3>
         <ul>
           <li>道の駅データ: 国土交通省「道の駅一覧」に基づき作成</li>
-          <li>ドッグラン併設情報: 各道の駅の公式情報に基づき作成（33駅）</li>
+          <li>ドッグラン併設情報: 各道の駅の公式情報に基づき作成</li>
           <li>緊急動物病院情報: 各動物病院の公式サイトに基づき作成（42件）</li>
         </ul>
         <h3>ご注意</h3>
@@ -612,6 +624,6 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
 <script src="dogrun_stations.js?v=2"></script>
 <script src="emergency_vets.js"></script>
 <script src="license_hashes.js?v=2"></script>
-<script src="app.js?v=43"></script>
+<script src="app.js?v=44"></script>
 </body>
 </html>

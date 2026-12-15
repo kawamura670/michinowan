@@ -37,8 +37,8 @@
   <input type="search" id="n-q" aria-label="駅名または市区町村" placeholder="駅名・市区町村を入力">
   <div class="n-grid"><select id="n-pref" aria-label="都道府県"><option value="">全国</option>${PREF_ORDER.map(p=>`<option>${p}</option>`).join("")}</select>
   <select id="n-visit" aria-label="訪問状況"><option value="">すべての駅</option><option value="new">未訪問</option><option value="done">訪問済み</option><option value="fav">お気に入り</option></select></div>
-  <div id="n-filters" class="n-grid">${["ドッグラン","大型犬対応","サイズ別","無料ドッグラン"].map((s,i)=>`<label><input type="checkbox" id="n-f${i}">${s}</label>`).join("")}</div>
-  <p>ドッグランは公式案内で確認した5駅を掲載。利用前に営業状況をご確認ください。</p>
+  <div id="n-filters" class="n-grid">${["駅併設のドッグラン","大型犬対応","サイズ別","無料ドッグラン"].map((s,i)=>`<label><input type="checkbox" id="n-f${i}">${s}</label>`).join("")}</div>
+  <p>絞り込みは公式案内を確認した併設駅が対象です。</p><a class="dog-map-link" id="n-run" target="_blank" rel="noopener noreferrer"></a>
   <div class="n-board"><canvas id="n-map" aria-label="道の駅の概略図。下の一覧からも駅を選べます"></canvas>
   <div class="n-tools"><button id="n-in" aria-label="拡大">＋</button><button id="n-out" aria-label="縮小">−</button><button id="n-fit">全体</button></div></div>
   <p>🟢 未訪問　🟠 訪問済み　🔵 現在地<br>数字をタップして拡大、点をタップして駅の詳細へ。</p>
@@ -58,6 +58,9 @@
   const pretty=s=>s.normalize("NFKC").toLowerCase().replace(/[\s・]/g,"");
   function filter(){
     const q=pretty(el("n-q").value),pref=el("n-pref").value,visit=el("n-visit").value;
+    const area=[pref,el("n-q").value.trim()].filter(Boolean).join(" ");
+    el("n-run").href=dogMap(area||"現在地周辺");
+    el("n-run").textContent=(area||"現在地周辺")+"のドッグランをGoogle マップで探す ↗";
     const radius=origin?Number(el("n-radius").value):0;
     const checks=[0,1,2,3].map(i=>el("n-f"+i).checked);
     const fav=new Set(travel.read().favorites);
