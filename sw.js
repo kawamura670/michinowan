@@ -1,4 +1,4 @@
-const CACHE_NAME = 'michinowan-v27';
+const CACHE_NAME = 'michinowan-v28';
 const ASSETS = [
   './',
   './index.html',
