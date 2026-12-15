@@ -38,7 +38,7 @@
   <div class="n-grid"><select id="n-pref" aria-label="都道府県"><option value="">全国</option>${PREF_ORDER.map(p=>`<option>${p}</option>`).join("")}</select>
   <select id="n-visit" aria-label="訪問状況"><option value="">すべての駅</option><option value="new">未訪問</option><option value="done">訪問済み</option><option value="fav">お気に入り</option></select></div>
   <div id="n-filters" class="n-grid">${["ドッグラン","大型犬対応","サイズ別","無料ドッグラン"].map((s,i)=>`<label><input type="checkbox" id="n-f${i}">${s}</label>`).join("")}</div>
-  <p>犬の条件は公式案内で確認した項目のみ。利用前に営業状況をご確認ください。</p>
+  <p>ドッグランは公式案内で確認した5駅を掲載。利用前に営業状況をご確認ください。</p>
   <div class="n-board"><canvas id="n-map" aria-label="道の駅の概略図。下の一覧からも駅を選べます"></canvas>
   <div class="n-tools"><button id="n-in" aria-label="拡大">＋</button><button id="n-out" aria-label="縮小">−</button><button id="n-fit">全体</button></div></div>
   <p>🟢 未訪問　🟠 訪問済み　🔵 現在地<br>数字をタップして拡大、点をタップして駅の詳細へ。</p>
@@ -76,7 +76,7 @@
   }
   function list(){
     const mapped=rows.filter(r=>r.xy).length;
-    el("n-count").textContent=rows.length?`${rows.length}駅　地図上 ${mapped}駅${origin?" · 直線距離順":""}`:"該当なし。距離や条件を広げてください。";
+    el("n-count").textContent=rows.length?`${rows.length}駅　地図上 ${mapped}駅${origin?" · 直線距離順":""}`:"確認できた駅がありません。未調査の駅もあります。条件を広げてください。";
     el("n-list").innerHTML=rows.slice(0,page).map(({st,distance,done,xy,dog})=>{
       const tags=[done?"訪問済み":"未訪問",dog.hasRun?"ドッグラン":"",dog.largeDog?"大型犬可":"",dog.fee==="無料"?"無料":"",xy?"":"位置未確認"].filter(Boolean);
       return `<button class="n-row" data-id="${st.id}"><span>${escapeHtml(st.name)}<small>${st.pref} ${escapeHtml(st.location)} · ${tags.join(" / ")}</small></span><b>${Number.isFinite(distance)?distance.toFixed(1)+" km":""} ›</b></button>`;

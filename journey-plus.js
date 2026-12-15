@@ -20,7 +20,7 @@
       <p>訪問した都道府県　<strong>${count} / ${PREF_ORDER.length}</strong>　全駅達成 ${s.prefComplete}県</p>
       <progress style="width:100%;accent-color:#237054" value="${count}" max="${PREF_ORDER.length}"></progress>
       <p>${next?`次の目標は${next}駅。あと${next-s.visited}駅！`:"おめでとう！全国の登録駅を制覇しました。"}</p>
-      <div class="trip-links"><button id="jp-regions">地域別の達成状況</button><button id="jp-backup">クラウドに保存</button></div>`;
+      <div class="trip-links"><button id="jp-regions">地域別の達成状況</button><button id="jp-backup">暗号化バックアップ</button></div>`;
     $("jp-backup").onclick=backup;
     $("jp-regions").onclick=()=>{
       show("全国制覇チャレンジ",`<p>スタンプを記録すると自動で参加。各都道府県を押すと、残りの駅を地図で探せます。</p>

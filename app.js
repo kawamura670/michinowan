@@ -1285,7 +1285,7 @@ function renderPremiumNudge(stats){
       `<div class="premium-nudge-top">` +
         `<div class="premium-nudge-map">🗾</div>` +
         `<div class="premium-nudge-text">` +
-          `<div class="premium-nudge-title"><span class="crown">👑</span> 全国制覇マップ</div>` +
+          `<div class="premium-nudge-title"><span class="crown">👑</span> 旅の達成地図</div>` +
           `<div class="premium-nudge-sub">${personalMsg}</div>` +
         `</div>` +
       `</div>` +
@@ -1369,6 +1369,7 @@ function updatePremiumUI(){
   const banner=document.getElementById("premium-status-banner");
   const premium=isPremium();
 
+  document.getElementById("enter-code").style.display=premium?"none":"";
   if(gate) gate.style.display=premium?"none":"";
   if(unlocked) unlocked.style.display=premium?"":"none";
   if(dot) dot.style.display=premium?"none":"";
@@ -1417,6 +1418,12 @@ document.getElementById("paywall-cta").addEventListener("click",()=>{
 });
 
 // --- ライセンスコード入力 ---
+document.getElementById("enter-code").onclick=()=>{
+  showPaywall();
+  licenseSection.hidden=false;
+  licenseInput.focus();
+  licenseInput.scrollIntoView({block:"center"});
+};
 const licenseToggle=document.getElementById("license-toggle");
 const licenseSection=document.getElementById("license-section");
 const licenseInput=document.getElementById("license-input");
@@ -1473,7 +1480,7 @@ function showPremiumCelebration(){
       `<div class="premium-celebrate-crown">👑</div>` +
       `<div class="premium-celebrate-title">みちのわんマスター<br>へようこそ！</div>` +
       `<div class="premium-celebrate-features">` +
-        `<div class="premium-celebrate-feat"><span>🗾</span> 全国制覇マップが解放されました</div>` +
+        `<div class="premium-celebrate-feat"><span>🗾</span> 旅の達成地図が解放されました</div>` +
         `<div class="premium-celebrate-feat"><span>📷</span> スタンプ写真が無制限に</div>` +
         `<div class="premium-celebrate-feat"><span>📝</span> 旅の日記 + 複数写真記録</div>` +
       `</div>` +
@@ -1499,12 +1506,23 @@ function switchTab(tabName) {
   document.querySelectorAll(".btab").forEach(x=>x.classList.remove("active"));
   document.querySelectorAll(".pc-nav-item").forEach(x=>x.classList.remove("active"));
   document.querySelectorAll(".tab-content").forEach(x=>x.classList.remove("active"));
-  var btab = document.querySelector('.btab[data-tab="'+tabName+'"]');
-  var pcNav = document.querySelector('.pc-nav-item[data-tab="'+tabName+'"]');
-  if(btab) btab.classList.add("active");
-  if(pcNav) pcNav.classList.add("active");
-  var tabEl = document.getElementById("tab-"+tabName);
-  if(tabEl) tabEl.classList.add("active");
+  const parentTab = tabName==="list"?"home":["stats","stamps","badges"].includes(tabName)?"diary":tabName;
+  document.querySelectorAll("[data-tab]").forEach(n=>{
+    n.classList.toggle("active",n.dataset.tab===parentTab);
+    n.setAttribute("aria-current",n.dataset.tab===parentTab?"page":"false");
+  });
+  const panel=document.getElementById("tab-"+tabName);
+  if(panel){
+    panel.classList.add("active");
+    if(parentTab!==tabName&&!panel.querySelector(".route-return")){
+      const back=document.createElement("button");
+      back.className="route-return";
+      back.textContent=parentTab==="home"?"← ホームへ":"← 旅の記録へ";
+      back.onclick=()=>switchTab(parentTab);
+      panel.prepend(back);
+    }
+  }
+  window.scrollTo(0,0);
 }
 document.querySelectorAll(".btab").forEach(t=>{
   t.addEventListener("click",()=>{ switchTab(t.dataset.tab); });
@@ -1599,7 +1617,7 @@ function openStationDetail(stationId){
   if(d.url) html+=`<a class="sd-url-link" href="${escapeHtml(d.url)}" target="_blank" rel="noopener">公式案内 ↗（${d.checkedAt} 確認）</a><p>当日の営業状況や利用規約は公式案内をご確認ください。</p>`;
   html+='<div class="sd-dog-grid">'+row("ドッグラン",yesNo(d.hasRun))+row("大型犬",d.largeDog===true?"利用可":d.largeDog===false?"利用不可":null)+row("エリア分離",yesNo(d.separated))+row("証明書",d.certificate)+row("料金",d.fee)+'</div>';
   if(d.notes) html+=`<p>${escapeHtml(d.notes)}</p>`;
-  html+='<h4>宿泊専用区画：未確認</h4>'+parkingGuide;
+  html+='<details><summary>仮眠・車中泊の注意点</summary><p>宿泊専用区画は未確認です。</p>'+parkingGuide+'</details>';
   const memo=loadUserContrib(st.id);
   if(memo){
     html+='<h4>自分のメモ（この端末のみ）</h4>'+escapeHtml(memo.updatedAt||"");
@@ -1676,7 +1694,7 @@ function openStationDetail(stationId){
     html+=`</div>`;
   } else {
     html+=`<div class="sd-section sd-checkin-section">`;
-    html+=`<button class="sd-checkin-btn" id="sd-quick-checkin">📷 この駅をチェックインする</button>`;
+    html+=`<button class="sd-checkin-btn" id="sd-quick-checkin">この駅の訪問を記録</button>`;
     html+=`</div>`;
   }
 
@@ -1684,9 +1702,24 @@ function openStationDetail(stationId){
   document.getElementById("jp-review").onclick=()=>saveStationDetail();
   const source=document.createElement("small");
   source.id="n-source";
-  detailBody.querySelector(".j-actions")?.after(source);
+  const actions=detailBody.querySelector(".j-actions");
+  const feedback=document.createElement("div");
+  feedback.id="r-feedback";feedback.setAttribute("role","status");
+  actions.after(feedback);
+  const quick=detailBody.querySelector(".sd-checkin-section");
+  if(quick)feedback.after(quick);
+  detailBody.append(source);
+  document.getElementById("station-detail-save").hidden=!detailBody.querySelector("#sd-diary");
+  document.querySelector(".station-detail-modal").scrollTop=0;
   window.dispatchEvent(new Event("station-open"));
   travel.bind(st.id);
+  document.getElementById("j-toggle").addEventListener("click",e=>{
+    refreshRoutes();
+    if(e.currentTarget.getAttribute("aria-pressed")==="true"){
+      feedback.innerHTML='このブラウザに保存しました。<button>保存した駅を見る →</button>';
+      feedback.querySelector("button").onclick=()=>{document.getElementById("station-detail-close").click();switchTab("saved");};
+    }else feedback.textContent="保存した駅から外しました。";
+  });
 
   document.querySelectorAll(".sd-photo-thumb").forEach(img=>{
     img.addEventListener("click",()=>{
@@ -1740,6 +1773,7 @@ function openStationDetail(stationId){
   }
 
   detailModal.hidden=false;
+  detailModal.querySelector(".modal").scrollTop=0;
   detailBody.scrollTop=0;
 }
 
@@ -2163,21 +2197,72 @@ tripStyle.textContent=`#journey,#trip-dialog{color:#163f32;line-height:1.55}
 .j-actions button[aria-pressed=true]{background:#fbe8d2;color:#834316}
 `;
 document.head.appendChild(tripStyle);
-const tripStart=document.querySelector(".trip-start");
-tripStart.insertAdjacentHTML("beforebegin",`<section id="journey" aria-label="愛犬の旅日誌"></section>
-    <dialog id="trip-dialog" aria-labelledby="trip-title">
-      <header><h2 id="trip-title"></h2><button onclick="this.closest('dialog').close()">閉じる</button></header>
-      <div id="trip-content"></div>
-    </dialog>
-    `);
-tripStart.querySelector("h1").textContent="次はどこに行こう？";
-tripStart.querySelector("p").textContent="駅名をタップすると、お気に入りに保存できます。";
 document.querySelector("#legal-privacy h3")?.insertAdjacentHTML("afterend",`<p>愛犬のプロフィール・写真・お気に入りは端末に保存され、バックアップにも含まれます。共有カードにはプレビューの内容が入ります。Google マップを開くと駅名と所在地がGoogleに送られます。</p>`);
 
 const locationLabel=document.querySelector("#legal-privacy h3:nth-of-type(2)");
 if(locationLabel?.textContent.includes("位置情報"))locationLabel.nextElementSibling.textContent="周辺検索で「現在地から探す」を押し、許可したときだけ現在地を取得します。取得した座標は端末内で直線距離の計算と地図表示に使い、アプリは保存・外部送信しません。「位置を消去」で解除できます。訪問記録は手動です。";
+function stationLink(st){
+  const d=getStationFacilities(st).dog;
+  const tags=[d.hasRun?"ドッグラン":"",d.largeDog?"大型犬可":"",d.fee==="無料"?"無料":""].filter(Boolean);
+  return `<button class="r-line" data-place="${st.id}"><span><small>${escapeHtml(st.pref+" "+st.location)}${getVisitInfo(st.id)?.visited?"　訪問済み":""}</small>
+    <strong>${escapeHtml(st.name)}</strong>${tags.length?`<span class="r-tags">${tags.join(" ・ ")}</span>`:""}</span><span class="r-next" aria-hidden="true">›</span></button>`;
+}
+function refreshRoutes(){
+  const saved=travel.read().favorites.map(id=>MICHINOEKI_DATA.find(s=>s.id===id)).filter(Boolean);
+  const dogs=MICHINOEKI_DATA.filter(s=>getStationFacilities(s).dog.hasRun);
+  const picks=dogs.filter(s=>!saved.includes(s)).sort((a,b)=>Number(getStationFacilities(b).dog.largeDog===true)-Number(getStationFacilities(a).dog.largeDog===true));
+  document.getElementById("r-saved").innerHTML=saved.map(stationLink).join("")||"<p>駅の詳細で「♡ 行きたい」を押すと、ここから開けます。</p>";
+  document.getElementById("r-highlights").innerHTML=(saved.length?
+    `<div class="r-lead"><h2>保存した駅</h2><button data-page="saved">すべて見る（${saved.length}）</button></div>${stationLink(saved[0])}`:"")+
+    `<div class="r-lead"><h2>ドッグランのある駅</h2><button data-run>全${dogs.length}駅へ</button></div>
+    <p class="r-hint">公式案内で確認した駅を掲載中です。</p>`+
+    picks.slice(0,saved.length?1:2).map(stationLink).join("");
+}
+window.addEventListener("journey-update",refreshRoutes);
+function updateSize(large){
+  document.documentElement.classList.toggle("r-large",large);
+  for(const id of ["font-toggle","r-font"]){
+    const button=document.getElementById(id);
+    button.textContent=large?"標準に戻す":"文字を大きく";
+    button.setAttribute("aria-pressed",String(large));
+    button.onclick=()=>{
+      try{localStorage.setItem("michinowan_large",String(!large));}catch{}
+      updateSize(!large);
+    };
+  }
+}
+updateSize(localStorage.getItem("michinowan_large")==="true");
+document.addEventListener("click",e=>{
+  const place=e.target.closest("[data-place]");
+  if(place)openStationDetail(Number(place.dataset.place));
+  const page=e.target.closest("[data-page]");
+  if(page){
+    switchTab(page.dataset.page);
+    const section=document.getElementById(page.dataset.expand);
+    if(section){section.open=true;section.scrollIntoView({block:"start"});}
+  }
+  if(e.target.closest("#r-dog,[data-run]")){
+    if(!document.getElementById("n-f0")){switchTab("more");document.getElementById("dog-friendly-section").closest("details").open=true;return;}
+    document.getElementById("n-open").click();
+    document.getElementById("n-reset").click();
+    document.getElementById("n-f0").click();
+    document.getElementById("n-count").scrollIntoView({block:"start"});
+  }
+});
+document.getElementById("r-backup").onclick=()=>document.getElementById("jp-backup")?.click();
+document.getElementById("r-stamp").onclick=()=>document.getElementById("open-stamp-btn").click();
+document.getElementById("r-search").onsubmit=e=>{
+  e.preventDefault();
+  const q=e.target.querySelector("input").value.trim();
+  switchTab("list");
+  document.querySelector('.filter-chip[data-filter="all"]').click();
+  const input=document.getElementById("search");
+  input.value=q;input.dispatchEvent(new Event("input"));
+  if(!q)input.focus();
+};
+
 const tripScript=document.createElement("script");
-tripScript.src="travel.js?v=1";
+tripScript.src="travel.js?v=2";
 tripScript.onload=initializeJourney;
 tripScript.onerror=()=>alert("旅日誌の読み込みに失敗しました。通信環境を確認して再読み込みしてください。");
 document.head.appendChild(tripScript);
@@ -2192,14 +2277,12 @@ updatePremiumUI();
 applyStoredLicense();
 render();
 
-tripStart.querySelector("h1").insertAdjacentHTML("afterend",
-  '<div class="trip-links" style="margin-top:10px;grid-template-columns:1fr"><button id="n-open" disabled>現在地・地域から探す　無料マップ →</button></div>');
 const nearbyScript=document.createElement("script");
-nearbyScript.src="nearby.js?v=1";
+nearbyScript.src="nearby.js?v=2";
 nearbyScript.onerror=()=>{document.getElementById("n-open").textContent="地図を読み込めません。再読み込みしてください";};
 document.head.appendChild(nearbyScript);
 const plus=document.createElement("script");
-plus.src="journey-plus.js?v=1";
+plus.src="journey-plus.js?v=2";
 document.head.appendChild(plus);
 const reviewNotice=document.querySelector("#legal-privacy h3:nth-of-type(2)")?.previousElementSibling;
 if(reviewNotice?.textContent.includes("GitHub"))reviewNotice.textContent="口コミは自分で選んだ相手に共有できます。公開投稿が有効な場合のみ、同意して送信した文章と写真を運営が確認し、承認後に公開します。暗号化バックアップは選択した保存先に手動で保存されます。";

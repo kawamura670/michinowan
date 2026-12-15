@@ -56,7 +56,7 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
 .trip-links>*{display:grid;place-items:center;min-height:44px;text-decoration:none;background:#edf5ef;color:#13553c;border:0;border-radius:10px;font:600 13px/1.5 system-ui;text-align:center;cursor:pointer;padding:6px}
 .trip-links button:first-child,.trip-reviews a:first-child{background:#155339;color:white}
 .trip-links>*:hover{box-shadow:inset 0 0 0 2px #639a76}
-</style></head>
+</style><link rel="stylesheet" href="route.css?v=1"></head>
 <body>
 
 <!-- ===== PC用サイドバー（1024px以上で表示） ===== -->
@@ -66,32 +66,7 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
     <div class="pc-sidebar-appname">みちのわん</div>
     <div class="pc-sidebar-sub">愛犬と車中泊の道の駅旅</div>
   </div>
-  <nav class="pc-sidebar-nav">
-    <button class="pc-nav-item active" data-tab="home">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
-      <span>ホーム</span>
-    </button>
-    <button class="pc-nav-item" data-tab="stamps">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12l2 2 4-4"/></svg>
-      <span>スタンプ帳</span>
-    </button>
-    <button class="pc-nav-item" data-tab="map">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-      <span>マップ</span>
-    </button>
-    <button class="pc-nav-item" data-tab="list">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-      <span>一覧</span>
-    </button>
-    <button class="pc-nav-item" data-tab="stats">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      <span>旅年表</span>
-    </button>
-    <button class="pc-nav-item" data-tab="badges">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
-      <span>クエスト</span>
-    </button>
-  </nav>
+  <nav class="pc-sidebar-nav"><button class="pc-nav-item active" data-tab="home"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg><span>ホーム</span></button><button class="pc-nav-item" data-tab="map"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/></svg><span>地図</span></button><button class="pc-nav-item" data-tab="saved"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M12 21C9 18 2 14 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6-7 10-10 13Z"/></svg><span>保存した駅</span></button><button class="pc-nav-item" data-tab="diary"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15"/></svg><span>旅の記録</span></button><button class="pc-nav-item" data-tab="more"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>その他</span></button></nav>
   <div class="pc-sidebar-footer">
     <div class="pc-sidebar-level" id="pc-sidebar-level"></div>
     <div class="pc-sidebar-progress" id="pc-sidebar-progress"></div>
@@ -103,32 +78,42 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 <!-- ===== ナビゲーションバー ===== -->
 <nav class="nav-bar">
-  <span class="nav-title">🐾 みちのわん<span id="nav-premium-badge" class="nav-premium-badge" hidden>👑 マスター</span></span>
-  <button id="share-btn" class="nav-icon" title="シェア">
+  <span class="nav-title">みちのわん<span id="nav-premium-badge" class="nav-premium-badge" hidden>👑 マスター</span></span>
+  <button id="font-toggle" aria-pressed="false">文字を大きく</button><button id="share-btn" class="nav-icon" title="シェア">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
   </button>
 </nav>
 
 <!-- ===== ホームタブ ===== -->
-<div id="tab-home" class="tab-content active">
-  <div class="home-container">
+<div class="tab-content active" id="tab-home">
+<main class="road">
+ <section class="landscape"><small>愛犬と道の駅めぐり</small><h1>次はどこで<br>休憩しよう？</h1></section>
+ <button id="n-open" class="route-main" disabled><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/></svg>無料マップで探す　→</button>
+ <form id="r-search" class="route-search"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></svg><input type="search" aria-label="駅名・地名" placeholder="駅名・地名を入力"><button>検索</button></form>
+ <div class="route-two"><button id="r-dog"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M8 14Q12 7 16 14c6 9-2 5-4 5s-10 4-4-5ZM4 10a1.5 2 0 1 0 0-.1M10 5a1.5 2 0 1 0 0-.1M17 5a1.5 2 0 1 0 0-.1M22 10a1.5 2 0 1 0 0-.1"/></svg>ドッグラン</button><button class="route-stamp" id="r-stamp"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 21h14M4 17v-4h5V9a4 4 0 1 1 6 0v4h5v4Z"/></svg>訪問を記録</button></div>
+ <div id="r-highlights"></div>
+ <h2>犬連れドライブガイド</h2>
+ <nav class="trip-links"><a href="gunma.html">群馬県</a><a href="tochigi.html">栃木県</a><a href="ibaraki.html">茨城県</a></nav>
+ <div class="route-two"><button data-page="more" data-expand="r-rest">仮眠と車中泊</button><button data-page="more" data-expand="r-vets">夜間動物病院</button></div>
+</main></div>
+<div class="tab-content" id="tab-saved"><main class="road"><h1>保存した駅</h1><p class="r-hint">このブラウザのお気に入りです。</p><div id="r-saved"></div><button class="route-main" data-page="home">ほかの駅を探す</button></main></div>
+<div class="tab-content" id="tab-diary"><main class="road">
+<section id="journey" aria-label="愛犬の旅日誌"></section>
+<!-- アクションボタン -->
+    <div class="home-actions">
+      <button id="open-stamp-btn" class="action-btn primary-btn">📷 スタンプを記録</button>
+      <button id="voice-btn" class="action-btn secondary-btn">🎤 声でスタンプ</button>
+    </div>
 
-    <!-- プレミアムバナー -->
-    <div id="premium-status-banner"></div>
+    
+<div class="route-two"><button data-page="stamps">スタンプ帳</button><button data-page="stats">旅の年表</button></div>
+<button class="r-line" data-page="badges">クエストと称号　→</button>
+<!-- 最新訪問 -->
+    <div class="section-header">最近の訪問</div>
+    <div id="home-recent" class="home-recent"></div>
 
-    <section class="trip-start">
-      <h1>次の休憩は、愛犬が喜ぶ道の駅へ。</h1>
-      <p>駅を探して、ふたりの旅をスタンプに残そう。</p>
-      <div class="trip-links">
-        <button onclick="switchTab('list');document.getElementById('search').focus()">駅名・地名で探す</button>
-        <button onclick="document.getElementById('dog-friendly-section').scrollIntoView({block:'center'})">ドッグランを探す</button>
-        <button onclick="document.getElementById('vanlife-section').scrollIntoView({block:'center'})">車中泊と仮眠</button>
-        <button onclick="document.getElementById('open-stamp-btn').click()">スタンプを記録</button>
-      </div>
-      <h2>北関東の犬連れガイド</h2>
-      <nav class="trip-links"><a href="gunma.html">群馬県</a><a href="tochigi.html">栃木県</a><a href="ibaraki.html">茨城県</a></nav>
-    </section>
-    <div id="welcome-bar" class="welcome-bar"></div>
+    
+<details><summary>達成状況と次の目標</summary><div id="welcome-bar" class="welcome-bar"></div>
 
     <!-- 達成サマリー 2×2 -->
     <div id="dash-summary" class="dash-summary"></div>
@@ -136,48 +121,47 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
     <!-- 次のクエスト -->
     <div id="next-quest" class="next-quest-card"></div>
 
-    <!-- プレミアム訴求（無料ユーザーのみ） -->
-    <div id="home-premium-nudge"></div>
-
-    <!-- 最新訪問 -->
-    <div class="section-header">最近の訪問</div>
-    <div id="home-recent" class="home-recent"></div>
-
     <!-- 達成済み称号 -->
     <div id="achieved-titles" class="achieved-titles-section"></div>
 
-    <!-- 🐕 犬連れ旅情報 -->
-    <div id="dog-friendly-section" class="lifestyle-section"></div>
+    <!-- もうすぐ制覇 -->
+    <div id="almost-section"></div>
 
-    <!-- 🚐 車中泊スポット -->
+    </details>
+</main></div>
+<div class="tab-content" id="tab-more"><main class="road">
+<h1>その他</h1>
+<button class="r-line" id="r-font">文字サイズを変更</button>
+<button class="r-line" data-page="list">全国の道の駅一覧　→</button>
+<button class="r-line" id="r-backup">暗号化バックアップ・復元　→</button>
+<details id="r-rest"><summary>仮眠と車中泊</summary><!-- 🚐 車中泊スポット -->
     <div id="vanlife-section" class="lifestyle-section"></div>
 
     <!-- 🅿️ RVパーク検索 -->
     <div id="rvpark-section" class="lifestyle-section"></div>
 
-    <!-- 🏥 緊急動物病院 -->
+    </details>
+<details id="r-vets"><summary>夜間・救急動物病院</summary><!-- 🏥 緊急動物病院 -->
     <div id="vet-section" class="lifestyle-section"></div>
+
+    </details>
+<details><summary>犬連れ施設の情報と検索</summary><!-- 🐕 犬連れ旅情報 -->
+    <div id="dog-friendly-section" class="lifestyle-section"></div>
 
     <!-- 🔍 おすすめ検索 -->
     <div id="lifestyle-search-section" class="lifestyle-section"></div>
 
-    <!-- もうすぐ制覇 -->
-    <div id="almost-section"></div>
-
-    <!-- アクションボタン -->
-    <div class="home-actions">
-      <button id="open-stamp-btn" class="action-btn primary-btn">📷 スタンプを記録</button>
-      <button id="voice-btn" class="action-btn secondary-btn">🎤 声でスタンプ</button>
-    </div>
-
-    <div class="home-actions sub-actions">
+    </details>
+<details><summary>有料版と購入情報</summary><button id="enter-code" type="button">ライセンスコードを入力</button><div id="premium-status-banner"></div><div id="home-premium-nudge"></div></details>
+<details id="r-actions"><summary>従来のバックアップ・ホーム画面に追加</summary><p>通常のJSONには購入コードなどが含まれる場合があります。他人に送らないでください。</p><div class="home-actions sub-actions">
       <button id="export-btn" class="text-btn">💾 バックアップ</button>
       <button id="import-btn" class="text-btn">📂 読み込み</button>
       <button id="ios-install-btn" class="text-btn" hidden>📱 iPhoneに追加</button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
     </div>
 
-    <!-- 法的情報リンク -->
+    </details>
+<!-- 法的情報リンク -->
     <div class="legal-links">
       <button class="legal-link-btn" onclick="showLegal('legal-privacy')">プライバシーポリシー</button>
       <span class="legal-sep">|</span>
@@ -195,9 +179,8 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
       });
     }
     </script>
-  </div>
-</div>
-
+</main></div>
+<dialog id="trip-dialog" aria-labelledby="trip-title"><header><h2 id="trip-title"></h2><button onclick="this.closest('dialog').close()">閉じる</button></header><div id="trip-content"></div></dialog>
 <!-- ===== 一覧タブ ===== -->
 <div id="tab-list" class="tab-content">
   <div class="list-container">
@@ -237,16 +220,16 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
   <div id="map-premium-gate" class="premium-gate">
     <div class="premium-gate-preview">
       <div class="map-container" style="pointer-events:none">
-        <div class="map-header-card"><div class="map-title">🗾 全国制覇マップ</div></div>
+        <div class="map-header-card"><div class="map-title">🗾 旅の達成地図</div></div>
         <div class="map-card" style="height:300px;background:var(--bg)"></div>
       </div>
     </div>
     <div class="premium-gate-overlay">
       <div class="premium-gate-card">
         <div class="premium-gate-icon">🗾</div>
-        <div class="premium-gate-title">全国制覇マップ</div>
+        <div class="premium-gate-title">旅の達成地図</div>
         <div class="premium-gate-desc">都道府県別の訪問状況を地図で確認。制覇した県が輝きます。</div>
-        <button id="premium-gate-cta" class="premium-gate-btn">👑 マップを解放する</button>
+        <button id="premium-gate-cta" class="premium-gate-btn">👑 達成地図を解放する</button>
         <button id="premium-gate-restore" class="premium-gate-restore">購入済みの方はこちら</button>
       </div>
     </div>
@@ -254,7 +237,7 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
   </div>
   <div id="map-unlocked" class="map-container" style="display:none">
     <div class="map-header-card">
-      <div class="map-title">🗾 全国制覇マップ</div>
+      <div class="map-title">🗾 旅の達成地図</div>
       <div id="map-summary" class="map-summary"></div>
     </div>
     <div class="map-card">
@@ -298,32 +281,7 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
 </div>
 
 <!-- ===== 下部タブバー（iOS風） ===== -->
-<div class="bottom-tab-bar">
-  <button class="btab active" data-tab="home">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
-    <span>ホーム</span>
-  </button>
-  <button class="btab" data-tab="stamps">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12l2 2 4-4"/></svg>
-    <span>スタンプ帳</span>
-  </button>
-  <button class="btab" data-tab="map">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-    <span>マップ</span>
-  </button>
-  <button class="btab" data-tab="list">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-    <span>一覧</span>
-  </button>
-  <button class="btab" data-tab="stats">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-    <span>年表</span>
-  </button>
-  <button class="btab" data-tab="badges">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
-    <span>クエスト</span>
-  </button>
-</div>
+<div class="bottom-tab-bar"><button class="btab active" data-tab="home"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg><span>ホーム</span></button><button class="btab" data-tab="map"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/></svg><span>地図</span></button><button class="btab" data-tab="saved"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M12 21C9 18 2 14 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6-7 10-10 13Z"/></svg><span>保存した駅</span></button><button class="btab" data-tab="diary"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15"/></svg><span>旅の記録</span></button><button class="btab" data-tab="more"><svg class="r-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>その他</span></button></div>
 
 <!-- ===== ペイウォールモーダル ===== -->
 <div id="paywall-modal" class="paywall-overlay" hidden>
@@ -334,7 +292,7 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
       <div class="paywall-sub">愛犬との旅を、もっと便利に</div>
     </div>
     <div class="paywall-features">
-      <div class="paywall-feature"><div class="paywall-feature-icon">🗾</div><div class="paywall-feature-text">全国制覇マップ</div></div>
+      <div class="paywall-feature"><div class="paywall-feature-icon">🗾</div><div class="paywall-feature-text">旅の達成地図</div></div>
       <div class="paywall-feature"><div class="paywall-feature-icon">📷</div><div class="paywall-feature-text">スタンプ写真 無制限</div></div>
       <div class="paywall-feature"><div class="paywall-feature-icon">📝</div><div class="paywall-feature-text">旅の日記 + 複数写真記録</div></div>
     </div>
@@ -367,7 +325,7 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
     <div id="station-detail-body" class="station-detail-body"></div>
     <div class="modal-actions">
       <button id="station-detail-close" class="modal-cancel">閉じる</button>
-      <button id="station-detail-save" class="modal-confirm">保存</button>
+      <button id="station-detail-save" class="modal-confirm">記録を保存</button>
     </div>
   </div>
 </div>
@@ -653,7 +611,7 @@ nav.trip-links{grid-template-columns:repeat(3,minmax(0,1fr))}
 <script src="map.js"></script>
 <script src="dogrun_stations.js?v=2"></script>
 <script src="emergency_vets.js"></script>
-<script src="license_hashes.js?v=1"></script>
-<script src="app.js?v=42"></script>
+<script src="license_hashes.js?v=2"></script>
+<script src="app.js?v=43"></script>
 </body>
 </html>

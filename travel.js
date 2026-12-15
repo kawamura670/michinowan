@@ -102,7 +102,7 @@ const travel=(()=>{
   }
   function actions(st){
     const destination=encodeURIComponent([st.pref,st.location,"道の駅",st.name].join(" "));
-    return `<div class="trip-links j-actions"><button id="j-toggle"></button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${destination}&amp;travelmode=driving" target="_blank" rel="noopener noreferrer">Google マップで経路 ↗</a></div>`;
+    return `<div class="trip-links j-actions"><button id="j-toggle"></button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${destination}&amp;travelmode=driving" target="_blank" rel="noopener noreferrer">経路を見る ↗</a></div>`;
   }
   function bind(id){
     const btn=el("j-toggle");
